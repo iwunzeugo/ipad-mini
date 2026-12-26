@@ -36,3 +36,7 @@ In Diagnostics, basic browser and storage checks run at load. **Run automated ch
 Use **Select JSON to copy** or **Download or select JSON** and Safari’s Copy command. The report includes the browser user agent and any notes you enter. Review it before sharing, and keep device reports out of the public repository.
 
 A desktop browser run can verify the workflow. The physical iPad supplies the compatibility evidence.
+
+## Safari-first operation
+
+Use ordinary Safari tabs and bookmark the root launcher. Standalone Home Screen installation is optional and no longer a release requirement. Validate layout and persistence in Safari; do not require shortcut replacement or implement custom standalone update machinery. See specification.md for observed limitations.
