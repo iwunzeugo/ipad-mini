@@ -80,3 +80,8 @@ Actual browser capabilities and viewport dimensions must be established through 
 * Update the repository specification when architectural decisions change.
 * Distinguish automated browser tests from physical-device verification.
 * Never report physical-device compatibility as verified unless the application has actually been tested on the target iPad.
+
+
+## Privacy by design
+
+Treat the repository, commit messages, issues, pull requests, CI logs and artifacts, and deployed GitHub Pages assets as public. Do not include personal names, identifying household details, real learner records, private diagnostic reports, credentials, or other sensitive information. Use synthetic fixtures and generic labels. Keep personal application data on the device by default; do not transmit it to external services without explicit approval and a privacy review. Never embed secrets in client-side code. Review changes for accidental disclosure before committing.
