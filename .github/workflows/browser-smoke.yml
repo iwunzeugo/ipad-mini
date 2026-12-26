@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   webkit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -48,7 +48,7 @@ jobs:
               assert.match(await page.locator('#storage-feedback').innerText(), /earlier page instance/);
               console.log('PASS persistence across reload');
               await page.locator('#run-checks').click();
-              await page.waitForFunction(() => document.querySelector('#run-status').textContent.includes('Automated checks finished'), { timeout: 20000 });
+              await page.waitForFunction(() => document.querySelector('#run-status').textContent.includes('Automated checks finished'), null, { timeout: 20000 });
               await page.locator('#select-report').click();
               const report = JSON.parse(await page.locator('#report-json').inputValue());
               assert.equal(report.schemaVersion, 1);
