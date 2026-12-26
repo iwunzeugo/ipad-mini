@@ -54,7 +54,7 @@ After implementation, publish to GitHub Pages, collect reports on the target iPa
 
 ## Development lab
 
-GitHub Actions runs automated smoke tests using pinned Playwright WebKit on Ubuntu 24.04. The initial smoke workflow passed on run 51981832793. The virtual viewport is 768 × 1004 CSS pixels (landscape 1024 × 748), with device scale factor 2 and touch/mobile rendering enabled. Screenshot artifacts use synthetic browser sessions and expire after seven days. Modern WebKit is a regression-testing approximation, not an iOS 12 Safari emulator. Screenshot generation and retrieval were verified on run 51982552692. Historical engine fidelity is not verified. Physical-device validation remains authoritative. Treat all repository and CI content as public; see AGENTS.md for privacy requirements.
+GitHub Actions runs automated smoke tests using pinned Playwright WebKit on Ubuntu 24.04. The initial smoke workflow passed on run 51981832793. The virtual viewport is 768 × 954 CSS pixels (landscape 1024 × 698), matching measured Safari with expanded address bar, with device scale factor 2 and touch/mobile rendering enabled. Screenshot artifacts use synthetic browser sessions and expire after seven days. Modern WebKit is a regression-testing approximation, not an iOS 12 Safari emulator. Screenshot generation and retrieval were verified on run 51982552692. Historical engine fidelity is not verified. Physical-device validation remains authoritative. Treat all repository and CI content as public; see AGENTS.md for privacy requirements.
 
 
 ## Physical-device validation and debugging
@@ -78,3 +78,7 @@ Second application at `apps/arithmetic/`. Continuous addition practice with all 
 ## Safari-first runtime decision (2026-12-26)
 
 Ordinary Safari tabs are the primary supported runtime; bookmark the root launcher in Safari. Standalone Home Screen installation is optional legacy behavior, not a release acceptance requirement. During arithmetic rollout, Safari showed both apps and initial gameplay worked. The existing standalone launcher remained stale after return navigation and force closure. A newly installed shortcut using a query parameter showed both apps but could not retrieve the original saved probe record. The cause and storage isolation mechanism were not established. Do not delete existing installations as an update procedure. No custom standalone update mechanism is planned. Safari persistence and actual browser viewport dimensions still require validation; previous standalone measurements remain historical evidence. Full arithmetic validation and CI results remain pending.
+
+### Safari viewport measurements
+
+Physical device, ordinary Safari with address bar expanded: portrait CSS viewport 768 × 954; landscape 1024 × 698. Reported CSS screen remains 768 × 1024 in both orientations. These are the primary virtual lab dimensions, replacing the earlier standalone baseline. Collapsed address bar dimensions and Safari persistence remain unverified.
