@@ -1,0 +1,66 @@
+/* ipad-mini: same-origin network probe asset */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: #f2f5f9;
+  color: #11263b;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+h1, h2, p { margin: 0; }
+h1 { font-size: 2.55rem; line-height: 1.1; letter-spacing: -.045em; }
+h2 { font-size: 1.3rem; line-height: 1.25; letter-spacing: -.025em; }
+a { color: inherit; }
+button, textarea, select { font: inherit; }
+button, select { min-height: 44px; }
+button {
+  padding: 8px 15px;
+  border: 1px solid #b9c9da;
+  border-radius: 9px;
+  background: #f5f8fc;
+  color: #11263b;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:active, .app-tile:active { background: #dceef7; }
+button:disabled { opacity: .6; cursor: default; }
+:focus { outline: 3px solid #16809b; outline-offset: 3px; }
+[hidden] { display: none !important; }
+.shell { width: 100%; max-width: 1088px; margin: 0 auto; padding: 0 24px; }
+.eyebrow {
+  margin-bottom: 9px;
+  color: #72e7df;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+.launcher { background: #101f33; color: #f4f8ff; }
+.launcher-heading { padding: 64px 0 30px; border-bottom: 1px solid #374960; }
+.launcher h1 { font-size: 3.5rem; }
+.app-grid { display: flex; flex-wrap: wrap; margin: 22px -8px 0; }
+.app-tile {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 370px;
+  min-height: 104px;
+  padding: 16px;
+  margin: 0 8px 16px;
+  border-radius: 15px;
+  background: #fff;
+  color: #11263b;
+  text-decoration: none;
+}
+.app-tile img { flex: none; margin-right: 14px; border-radius: 14px; }
+.app-tile strong, .app-tile small { display: block; }
+.app-tile strong { font-size: 1.13rem; }
+.app-tile small { margin-top: 3px; color: #475d73; }
+.tile-arrow { margin-left: auto; padding-left: 8px; font-size: 1.7rem; color: #176a78; }
+.launcher-footer { padding: 24px 0; color: #b8c9dd; font-size: .85rem; }
+.launcher a:focus, .app-header a:focus, .app-header button:focus { outline-color: #72e7df; }
+@media (max-width: 460px) {
+  .shell { padding-right: 16px; padding-left: 16px; }
+  .launcher-heading { padding-top: 40px; }
+  .launcher h1 { font-size: 2.9rem; }
+}

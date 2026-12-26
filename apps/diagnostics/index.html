@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Diagnostics">
+  <link rel="apple-touch-icon" href="../../shared/assets/icons/platform.png">
+  <link rel="stylesheet" href="../../shared/css/base.css">
+  <link rel="stylesheet" href="diagnostics.css">
+  <script defer src="../../shared/js/storage.js"></script>
+  <script defer src="../../shared/js/platform.js"></script>
+  <script defer src="diagnostics.js"></script>
+  <title>Device Diagnostics · My iPad</title>
+</head>
+<body>
+  <header class="app-header">
+    <div class="shell">
+      <a class="back-link" data-app-navigation href="../../">‹ My iPad</a>
+      <div class="app-heading">
+        <div>
+          <p class="eyebrow">iPad Mini Platform · v0.1</p>
+          <h1>Device Diagnostics</h1>
+        </div>
+        <button class="primary" id="run-checks" type="button">Run automated checks</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell diagnostic-main">
+    <noscript><p>Enable JavaScript in Safari to run diagnostics.</p></noscript>
+    <p class="progress" id="run-status" role="status">Preparing diagnostics…</p>
+    <div class="panel-grid">
+      <section class="panel wide" aria-labelledby="environment-title">
+        <h2 id="environment-title">Device information</h2>
+        <dl class="environment" id="environment"></dl>
+      </section>
+
+      <section class="panel" aria-labelledby="compatibility-title">
+        <h2 id="compatibility-title">Browser compatibility</h2>
+        <ul class="results" id="compatibility-results"></ul>
+      </section>
+
+      <section class="panel" aria-labelledby="storage-title">
+        <h2 id="storage-title">Storage</h2>
+        <ul class="results" id="storage-results"></ul>
+        <p class="hint">Save a record, close and reopen Diagnostics, then check for the same timestamp. Repeat after restarting the iPad.</p>
+        <div class="actions">
+          <button id="save-record" type="button">Save record</button>
+          <button id="check-record" type="button">Check record</button>
+        </div>
+        <p class="feedback" id="storage-feedback" role="status"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="touch-title">
+        <h2 id="touch-title">Touch input</h2>
+        <p class="hint">Tap each target separately, then alternate between targets. Compare your taps with the counts below.</p>
+        <div class="touch-targets" id="touch-targets">
+          <button type="button" data-target="A">A</button>
+          <button type="button" data-target="B">B</button>
+          <button type="button" data-target="C">C</button>
+        </div>
+        <p class="feedback" id="touch-feedback" role="status">Waiting for input.</p>
+        <ul class="results" id="touch-results"></ul>
+        <p class="hint">Latency measures event timestamp to handler. Clicks following touch on the same target are flagged as possible duplicates.</p>
+        <div class="actions"><button id="reset-touch" type="button">Reset counts</button></div>
+      </section>
+
+      <section class="panel" aria-labelledby="performance-title">
+        <h2 id="performance-title">Rendering performance</h2>
+        <p class="hint">Keep the page visible and still while the benchmarks run.</p>
+        <ul class="results" id="performance-results"></ul>
+        <div class="actions"><button id="run-performance" type="button">Run benchmarks</button></div>
+        <p class="feedback" id="performance-feedback" role="status"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="audio-title">
+        <h2 id="audio-title">Audio playback</h2>
+        <p class="hint">Play a short test tone, then record whether you heard it.</p>
+        <ul class="results" id="audio-results"></ul>
+        <div class="actions"><button id="play-tone" type="button">Play test tone</button></div>
+        <p class="feedback" id="audio-feedback" role="status"></p>
+        <label for="manual-audio">Tone audible</label>
+        <select id="manual-audio" data-observation="audioAudibility">
+          <option value="">Not checked</option><option value="observed">Heard</option><option value="issue">Not heard</option>
+        </select>
+      </section>
+
+      <section class="panel" aria-labelledby="network-title">
+        <h2 id="network-title">Network connectivity</h2>
+        <p class="hint">With this page open, turn Wi-Fi off and retry. Turn Wi-Fi on again and retry to verify recovery.</p>
+        <ul class="results" id="network-results"></ul>
+        <div class="actions"><button id="run-network" type="button">Retry asset load</button></div>
+        <p class="feedback" id="network-feedback" role="status"></p>
+      </section>
+
+      <section class="panel wide" aria-labelledby="manual-title">
+        <h2 id="manual-title">Manual verification</h2>
+        <p class="hint">Record the checks you completed on this device. Export your observations before closing this page.</p>
+        <div class="manual-grid">
+          <div><label for="manual-portrait">Portrait layout</label><select id="manual-portrait" data-observation="portraitLayout"><option value="">Not checked</option><option value="observed">Works as expected</option><option value="issue">Issue observed</option></select></div>
+          <div><label for="manual-landscape">Landscape layout</label><select id="manual-landscape" data-observation="landscapeLayout"><option value="">Not checked</option><option value="observed">Works as expected</option><option value="issue">Issue observed</option></select></div>
+          <div><label for="manual-home">Home screen launch</label><select id="manual-home" data-observation="homeScreenLaunch"><option value="">Not checked</option><option value="observed">Works as expected</option><option value="issue">Issue observed</option></select></div>
+          <div><label for="manual-close">Persistence after closure</label><select id="manual-close" data-observation="persistenceAfterClosure"><option value="">Not checked</option><option value="observed">Record found</option><option value="issue">Record missing or invalid</option></select></div>
+          <div><label for="manual-restart">Persistence after restart</label><select id="manual-restart" data-observation="persistenceAfterRestart"><option value="">Not checked</option><option value="observed">Record found</option><option value="issue">Record missing or invalid</option></select></div>
+          <div><label for="manual-touch">Touch responsiveness</label><select id="manual-touch" data-observation="touchResponsiveness"><option value="">Not checked</option><option value="observed">Works as expected</option><option value="issue">Issue observed</option></select></div>
+        </div>
+        <label for="observations">Additional observations</label>
+        <textarea id="observations" rows="3" maxlength="4000" placeholder="Include any layout, touch or Wi-Fi recovery details."></textarea>
+      </section>
+
+      <section class="panel wide" aria-labelledby="export-title">
+        <h2 id="export-title">Diagnostic report</h2>
+        <p class="hint">Export the current results and observations. Select JSON text to copy the report on browsers where downloads are unreliable.</p>
+        <div class="actions">
+          <button class="primary" id="download-report" type="button">Download JSON</button>
+          <button id="select-report" type="button">Select JSON text</button>
+        </div>
+        <p class="feedback" id="report-feedback" role="status"></p>
+        <div id="report-text" hidden>
+          <label for="report-json">Report JSON</label>
+          <textarea id="report-json" rows="8" readonly spellcheck="false"></textarea>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

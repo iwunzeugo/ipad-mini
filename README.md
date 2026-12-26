@@ -1,0 +1,38 @@
+# iPad Mini Application Platform
+
+A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1 includes the **My iPad** launcher and **Device Diagnostics**. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
+
+## Develop locally
+
+Serve this directory over HTTP from your checkout. Python is one option for local testing.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8000/` for the launcher or `http://127.0.0.1:8000/apps/diagnostics/` for Diagnostics. Serve from a parent directory containing the checkout as `ipad-mini/` to exercise the GitHub Pages subpath locally. Make changes directly to the HTML, CSS and JavaScript, then reload the page.
+
+To add an application, create `apps/<app-name>/index.html` with app-specific assets alongside it. Add a launcher tile in the root `index.html`, use relative paths to any shared assets and include a **My iPad** link back to `../../`. Mark links between the launcher and app with `data-app-navigation` and load `shared/js/platform.js` to use standalone navigation on iOS.
+
+## Publish with GitHub Pages
+
+1. Create an empty GitHub repository named `ipad-mini` under the intended owner. For standard public GitHub Pages hosting, choose **Public**.
+2. Push this checkout’s `main` branch to that repository. For a new remote, replace `USERNAME` with the GitHub owner and run these commands from the checkout.
+
+   ```sh
+   git remote add origin https://github.com/USERNAME/ipad-mini.git
+   git push -u origin main
+   ```
+
+3. In **Settings → Pages**, set **Source** to **Deploy from a branch**, select **main** and **/ (root)**, and save.
+4. When GitHub reports a successful deployment, open `https://USERNAME.github.io/ipad-mini/`. Verify that Diagnostics opens from the launcher and that its network check can fetch the shared stylesheet.
+
+## Verify the iPad
+
+Open the published launcher in Safari. Tap **Share → Add to Home Screen → Add**, then open **My iPad** from the home screen. Follow the [physical-device checklist](tests/device-test-checklist.md) in both Safari and home screen mode. Keep the reports separate so storage and display mode can be compared between contexts.
+
+In Diagnostics, basic browser and storage checks run at load. **Run automated checks** also measures network and rendering performance. Use the touch controls and audio button, then record the manual observations. The persistence record is stored locally until replaced or cleared. Observations and diagnostic measurements live in the current page, so export them before closing.
+
+Use **Download JSON** or **Select JSON text** and Safari’s Copy command. The report includes the browser user agent and any notes you enter. Review it before sharing, and keep device reports out of the public repository.
+
+A desktop browser run can verify the workflow. The physical iPad supplies the compatibility evidence.

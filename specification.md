@@ -1,0 +1,51 @@
+# iPad Mini Application Platform
+
+Specification v0.1
+
+| Area | Design |
+| --- | --- |
+| Repository | `ipad-mini` |
+| Target | iPad Mini 2 on iOS 12.5.x Safari |
+| Hosting | GitHub Pages, `main` branch root |
+| Runtime | Client-side HTML, CSS and JavaScript |
+| Connectivity | Wi-Fi |
+| Persistence | Versioned, application-namespaced localStorage |
+
+## Repository
+
+```text
+ipad-mini/
+├── AGENTS.md
+├── README.md
+├── specification.md
+├── index.html
+├── .nojekyll
+├── shared/
+│   ├── css/base.css
+│   ├── js/storage.js
+│   ├── js/platform.js
+│   └── assets/icons/platform.png
+├── apps/
+│   └── diagnostics/
+│       ├── index.html
+│       ├── diagnostics.css
+│       └── diagnostics.js
+└── tests/
+    └── device-test-checklist.md
+```
+
+The launcher lists working apps and uses touch targets suitable for portrait and landscape. Apps are independently executable. Keep platform utilities and visual conventions in `shared/`, and keep app-specific behavior in the app directory. Use relative asset and navigation paths so the repository works under a Pages subpath. The launcher supplies Apple home screen metadata and an icon.
+
+All assets are served statically. Browser capabilities are detected at runtime with conservative classic-script syntax, and optional features have fallbacks. Treat localStorage as best-effort. Its keys are scoped as `ipad-mini:v<version>:<app>:<name>`. The storage utility reports exceptions from storage access and JSON handling to the caller. Keep secrets and sensitive data out of the site.
+
+## Diagnostics
+
+The application captures browser-reported environment fields, checks selected language features and browser APIs, probes storage with reversible writes, measures event counts and timing, runs bounded benchmarks on request, plays a user-initiated test tone, and tests same-origin asset loading. The asset probe uses XMLHttpRequest with a unique query parameter and verifies the expected stylesheet marker. It retains the latest 20 attempts for comparison during Wi-Fi recovery. Animation benchmarks sample 45 frame intervals with a four-second timeout. Touch timing uses event timestamps where their clock can be compared to handler time. Counts include possible compatibility clicks after touch input.
+
+A persistent probe record includes its creation time and page instance ID so subsequent visits can confirm whether it survived. Manual observations cover layout, standalone behavior, persistence, touch responsiveness and audio audibility. Performance is reported in measured units. Device model, RAM and CPU speed require independent confirmation.
+
+Reports use JSON schema version 1. Each report contains the platform version, session and export timestamps, the latest environment snapshot, grouped test results, asset-request history, and manual observations and notes. Individual results include a status, timestamp and any associated details or values. Status values are `not_tested`, `supported`, `unsupported`, `error`, `measured`, and `manual_verification`. An unstarted test has a null test timestamp. The report can be downloaded or selected as text.
+
+## Roadmap
+
+After implementation, publish to GitHub Pages, collect reports on the target iPad, and use them to guide later applications. The first planned substantive app is a child-oriented arithmetic practice game. Offline caching, service workers, accounts, cloud synchronization, external AI integrations and native apps are outside v0.1.
