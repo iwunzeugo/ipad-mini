@@ -77,10 +77,14 @@ button{cursor:pointer}
 #parent>*{max-width:1180px;margin-left:auto;margin-right:auto}
 .phead{display:flex;flex-wrap:wrap;align-items:center;grid-gap:4px 16px;padding:14px 0 6px}
 .phead h1{font:600 24px/1.2 var(--round);margin:0;margin-right:auto}
-.kids{display:flex;grid-gap:8px;margin-bottom:8px!important}.kids button{min-height:44px;padding:6px 20px;border-radius:22px;border:1px solid var(--line);background:none;font:600 17px var(--round)}.kids button[aria-pressed=true]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
-nav.tabs{display:flex;grid-gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px!important}
+.kids{display:flex;grid-gap:8px;margin-bottom:20px!important}.kids button{min-height:44px;padding:6px 20px;border-radius:22px;border:1px solid var(--line);background:none;font:600 17px var(--round)}.kids button[aria-pressed=true]{background:var(--blue);color:var(--onblue);border-color:var(--blue)}
+nav.tabs{display:flex;grid-gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px!important}
 nav.tabs button{border:0;background:none;min-height:46px;padding:0 14px;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
 nav.tabs button[aria-current=page]{color:var(--ink);font-weight:700;border-color:var(--blue)}
+/* Reserve each label's bold width so selecting a tab does not shift the others. */
+nav.tabs button::after{content:attr(data-label);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:700}
+/* These controls respond at once; Safari's grey tap flash would linger over the changed screen. */
+nav.tabs button,.kids button{-webkit-tap-highlight-color:transparent}
 @media(max-width:420px){nav.tabs button{padding:0 9px}}
 #parent h2{font:600 22px/1.2 var(--round);margin:0 0 4px}#parent h3{font:600 18px/1.25 var(--round);margin:0 0 4px}
 #parent p{margin:0 0 10px;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14px}
