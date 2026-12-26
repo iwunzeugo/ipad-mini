@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="../../shared/css/base.css">
   <link rel="stylesheet" href="diagnostics.css">
   <script defer src="../../shared/js/storage.js"></script>
-  <script defer src="../../shared/js/platform.js?v=0.1.1"></script>
-  <script defer src="diagnostics.js?v=0.1.1"></script>
+  <script defer src="../../shared/js/platform.js?v=0.1.2"></script>
+  <script defer src="diagnostics.js?v=0.1.2"></script>
   <title>Device Diagnostics · My iPad</title>
 </head>
 <body>
@@ -19,7 +19,7 @@
       <a class="back-link" data-app-navigation href="../../">‹ My iPad</a>
       <div class="app-heading">
         <div>
-          <p class="eyebrow">iPad Mini Platform · v0.1.1</p>
+          <p class="eyebrow">iPad Mini Platform · v0.1.2</p>
           <h1>Device Diagnostics</h1>
         </div>
         <button class="primary" id="run-checks" type="button">Run automated checks</button>
@@ -55,15 +55,14 @@
         <h2 id="touch-title">Touch input</h2>
         <p class="hint">Tap each target separately, then alternate between targets. Compare your taps with the counts below.</p>
         <div class="touch-targets" id="touch-targets">
-          <button type="button" data-target="A">A</button>
-          <button type="button" data-target="B">B</button>
-          <button type="button" data-target="C">C</button>
+          <button type="button" data-target="A" disabled>A</button>
+          <button type="button" data-target="B" disabled>B</button>
+          <button type="button" data-target="C" disabled>C</button>
         </div>
-        <p class="feedback" id="touch-feedback" role="status">Waiting for input.</p>
-        <p class="feedback" id="touch-storage-feedback" role="status"></p>
+        <p class="feedback" id="touch-feedback" role="status">Checking for saved touch results…</p>
         <ul class="results" id="touch-results"></ul>
         <p class="hint">Latency measures event timestamp to handler. Clicks following touch on the same target are flagged as possible duplicates. Counts are saved on this device until you reset them.</p>
-        <div class="actions"><button id="reset-touch" type="button">Reset counts</button></div>
+        <div class="actions"><button id="reset-touch" type="button" disabled>Reset counts</button></div>
       </section>
 
       <section class="panel" aria-labelledby="performance-title">

@@ -16,6 +16,9 @@
   var touch;
   var flashTimer;
   var touchRecord = 'touch-results';
+  var touchRevision = 0;
+  var touchBackup;
+  var touchRestoreSource = null;
 
   function element(id) {
     return document.getElementById(id);
@@ -292,26 +295,167 @@
       : record.lastLatencyAt === null);
   }
 
-  function restoreTouch() {
-    var saved = local.read(touchRecord);
-    touch = emptyTouch();
-    if (!saved.ok || (saved.found && !validTouch(saved.value))) {
-      element('touch-storage-feedback').textContent = 'Saved touch results could not be read.';
-    } else if (saved.found) {
-      touch = saved.value;
-      element('touch-feedback').textContent = 'Restored touch results from an earlier visit.';
+  function touchSnapshot(value) {
+    if (value && typeof value.revision === 'number' && isFinite(value.revision) &&
+        value.revision > 0 && (value.counts === null || validTouch(value.counts))) {
+      return value;
     }
+    return validTouch(value) ? { revision: Date.parse(value.lastEventAt), counts: value } : null;
+  }
+
+  function readTouchBackup(done) {
+    var settled = false;
+    var timeout = window.setTimeout(function () { finish(null, 'unavailable'); }, 2000);
+    function finish(snapshot, state) {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      window.clearTimeout(timeout);
+      done(snapshot, state);
+    }
+    try {
+      if (!window.indexedDB) {
+        finish(null, 'unavailable');
+        return;
+      }
+      var open = window.indexedDB.open('ipad-mini-diagnostics', 1);
+      open.onupgradeneeded = function () { open.result.createObjectStore('results'); };
+      open.onerror = open.onblocked = function () { finish(null, 'unavailable'); };
+      open.onsuccess = function () {
+        var database = open.result;
+        if (settled) {
+          database.close();
+          return;
+        }
+        database.onversionchange = function () {
+          database.close();
+          touchBackup = null;
+        };
+        var read;
+        try {
+          read = database.transaction('results').objectStore('results').get(touchRecord);
+        } catch (error) {
+          database.close();
+          finish(null, 'unavailable');
+          return;
+        }
+        read.onerror = function () {
+          database.close();
+          finish(null, 'unavailable');
+        };
+        read.onsuccess = function () {
+          if (settled) {
+            database.close();
+            return;
+          }
+          touchBackup = database;
+          var snapshot = touchSnapshot(read.result);
+          finish(snapshot, snapshot ? 'found' : (read.result === undefined ? 'empty' : 'invalid'));
+        };
+      };
+    } catch (error) {
+      finish(null, 'unavailable');
+    }
+  }
+
+  function showTouchStorage(detail, localState, backupState, status) {
+    result('touch', 'persistence', 'Touch result storage', status, detail, {
+      restoredFrom: touchRestoreSource,
+      localStorage: localState,
+      indexedDB: backupState
+    });
     renderTouch();
+  }
+
+  function saveTouch(snapshot) {
+    var localSaved = local.write(touchRecord, snapshot).ok;
+    var localState = localSaved ? 'saved' : 'unavailable';
+    function saved(backupSaved) {
+      if (snapshot.revision !== touchRevision) {
+        return;
+      }
+      var detail = localSaved && backupSaved ? 'Saved on this device in both local stores.' :
+        (localSaved || backupSaved ? 'Saved on this device. Only one local store is available.' :
+          'Touch results could not be saved. Export the report before closing.');
+      showTouchStorage(detail, localState, backupSaved ? 'saved' : 'unavailable',
+        localSaved || backupSaved ? 'measured' : 'error');
+    }
+    if (!touchBackup) {
+      saved(false);
+      return;
+    }
+
+    try {
+      var transaction = touchBackup.transaction('results', 'readwrite');
+      var store = transaction.objectStore('results');
+      var current = store.get(touchRecord);
+      var wrote = false;
+      current.onsuccess = function () {
+        var previous = touchSnapshot(current.result);
+        if (!previous || previous.revision <= snapshot.revision) {
+          store.put(snapshot, touchRecord);
+          wrote = true;
+        }
+      };
+      transaction.oncomplete = function () { saved(wrote); };
+      transaction.onabort = function () { saved(false); };
+    } catch (error) {
+      saved(false);
+    }
+  }
+
+  function restoreTouch() {
+    touch = emptyTouch();
+    renderTouch();
+    var saved = local.read(touchRecord);
+    var localCopy = saved.ok ? touchSnapshot(saved.value) : null;
+    var localState = !saved.ok ? 'unavailable' :
+      (localCopy ? 'found' : (saved.found ? 'invalid' : 'empty'));
+    readTouchBackup(function (backupCopy, backupState) {
+      var useBackup = backupCopy && (!localCopy || backupCopy.revision > localCopy.revision);
+      var latest = useBackup ? backupCopy : localCopy;
+      if (latest) {
+        touchRevision = latest.revision;
+        if (latest.counts) {
+          touch = latest.counts;
+          touchRestoreSource = useBackup ? 'indexedDB' : 'localStorage';
+          element('touch-feedback').textContent = 'Restored touch results from an earlier visit.';
+        } else {
+          element('touch-feedback').textContent = 'Touch counts were reset. Waiting for input.';
+        }
+        if (!localCopy || !backupCopy || localCopy.revision !== backupCopy.revision) {
+          saveTouch(latest);
+        } else {
+          showTouchStorage('Saved results were found in both local stores.', localState, backupState, 'measured');
+        }
+      } else {
+        var unreadable = localState === 'invalid' || backupState === 'invalid';
+        element('touch-feedback').textContent = 'Waiting for input.';
+        var unavailable = localState === 'unavailable' && backupState === 'unavailable';
+        var detail = unavailable ? 'Neither local store was available.' :
+          (unreadable ? 'Saved touch results could not be read.' : 'No saved touch results were found.');
+        showTouchStorage(detail, localState, backupState, unreadable || unavailable ? 'error' : 'measured');
+      }
+      Array.prototype.forEach.call(element('touch-targets').children, function (button) {
+        button.disabled = false;
+      });
+      element('reset-touch').disabled = false;
+    });
+  }
+
+  function saveCurrentTouch(counts) {
+    touchRevision = Math.max(Date.now(), touchRevision + 1);
+    saveTouch({ revision: touchRevision, counts: counts && JSON.parse(JSON.stringify(counts)) });
   }
 
   function resetTouch() {
     touch = emptyTouch();
     lastTouch = null;
-    var removed = local.remove(touchRecord);
+    touchRestoreSource = null;
     element('touch-feedback').textContent = 'Waiting for input.';
-    element('touch-storage-feedback').textContent = removed.ok ? '' :
-      'Counts were reset on this page, but the saved copy could not be cleared.';
     renderTouch();
+    saveCurrentTouch(null);
   }
 
   function handleTouch(event) {
@@ -355,11 +499,9 @@
     target.classList.add('active');
     window.clearTimeout(flashTimer);
     flashTimer = window.setTimeout(function () { target.classList.remove('active'); }, 180);
-    var saved = local.write(touchRecord, touch);
-    element('touch-storage-feedback').textContent = saved.ok ? '' :
-      'Touch results could not be saved. Export them before closing.';
     element('touch-feedback').textContent = 'Target ' + name + ' · ' + event.type;
     renderTouch();
+    saveCurrentTouch(touch);
   }
 
   function measureComputation() {

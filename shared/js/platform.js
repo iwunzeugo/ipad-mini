@@ -83,7 +83,7 @@
   }
 
   global.Platform = {
-    version: '0.1.1',
+    version: '0.1.2',
     displayMode: displayMode,
     languageFeature: languageFeature,
     cssSupports: function (property, value) {
