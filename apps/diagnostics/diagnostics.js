@@ -15,7 +15,7 @@
   var lastTouch;
   var touch;
   var flashTimer;
-  var audioContext;
+  var touchRecord = 'touch-results';
 
   function element(id) {
     return document.getElementById(id);
@@ -264,14 +264,53 @@
       });
     result('touch', 'latency', 'Event-to-handler latency', latency ? 'measured' : 'not_tested',
       latency ? latency.averageMs + ' ms average · ' + latency.maxMs + ' ms max' : '', latency);
+    groups.touch.events.testedAt = touch.lastEventAt;
+    groups.touch.latency.testedAt = touch.lastLatencyAt;
     render('touch');
   }
 
+  function emptyTouch() {
+    return { starts: 0, ends: 0, clicks: 0, cancels: 0, possibleDuplicates: 0,
+      targets: { A: 0, B: 0, C: 0 }, latencySamples: 0, latencyTotal: 0, latencyMax: 0,
+      lastEventAt: null, lastLatencyAt: null };
+  }
+
+  function validTouch(record) {
+    if (!record || !record.targets || typeof record.lastEventAt !== 'string' ||
+        !isFinite(Date.parse(record.lastEventAt))) {
+      return false;
+    }
+    var counts = [record.starts, record.ends, record.clicks, record.cancels,
+      record.possibleDuplicates, record.latencySamples,
+      record.targets.A, record.targets.B, record.targets.C];
+    return counts.every(function (count) {
+      return typeof count === 'number' && isFinite(count) && count >= 0 && count % 1 === 0;
+    }) && [record.latencyTotal, record.latencyMax].every(function (duration) {
+      return typeof duration === 'number' && isFinite(duration) && duration >= 0;
+    }) && (record.latencySamples
+      ? typeof record.lastLatencyAt === 'string' && isFinite(Date.parse(record.lastLatencyAt))
+      : record.lastLatencyAt === null);
+  }
+
+  function restoreTouch() {
+    var saved = local.read(touchRecord);
+    touch = emptyTouch();
+    if (!saved.ok || (saved.found && !validTouch(saved.value))) {
+      element('touch-storage-feedback').textContent = 'Saved touch results could not be read.';
+    } else if (saved.found) {
+      touch = saved.value;
+      element('touch-feedback').textContent = 'Restored touch results from an earlier visit.';
+    }
+    renderTouch();
+  }
+
   function resetTouch() {
-    touch = { starts: 0, ends: 0, clicks: 0, cancels: 0, possibleDuplicates: 0,
-      targets: { A: 0, B: 0, C: 0 }, latencySamples: 0, latencyTotal: 0, latencyMax: 0 };
+    touch = emptyTouch();
     lastTouch = null;
+    var removed = local.remove(touchRecord);
     element('touch-feedback').textContent = 'Waiting for input.';
+    element('touch-storage-feedback').textContent = removed.ok ? '' :
+      'Counts were reset on this page, but the saved copy could not be cleared.';
     renderTouch();
   }
 
@@ -284,7 +323,9 @@
     var monotonic = window.performance && typeof window.performance.now === 'function';
     var latency = epoch ? Date.now() - stamp : (monotonic ? handled - stamp : NaN);
 
+    touch.lastEventAt = new Date().toISOString();
     if (stamp > 0 && latency >= 0 && latency <= 60000) {
+      touch.lastLatencyAt = touch.lastEventAt;
       touch.latencySamples += 1;
       touch.latencyTotal += latency;
       touch.latencyMax = Math.max(touch.latencyMax, latency);
@@ -314,6 +355,9 @@
     target.classList.add('active');
     window.clearTimeout(flashTimer);
     flashTimer = window.setTimeout(function () { target.classList.remove('active'); }, 180);
+    var saved = local.write(touchRecord, touch);
+    element('touch-storage-feedback').textContent = saved.ok ? '' :
+      'Touch results could not be saved. Export them before closing.';
     element('touch-feedback').textContent = 'Target ' + name + ' · ' + event.type;
     renderTouch();
   }
@@ -485,7 +529,7 @@
   }
 
   function playTone() {
-    var AudioContext = window.AudioContext || window.webkitAudioContext;
+    var audio = element('test-tone');
     var button = element('play-tone');
     var timeout;
     var settled = false;
@@ -500,53 +544,48 @@
       }
       settled = true;
       window.clearTimeout(timeout);
-      if (audioContext) {
-        if (typeof audioContext.close === 'function') {
-          var closing = audioContext.close();
-          if (closing && typeof closing.catch === 'function') {
-            closing.catch(function () {});
-          }
-          audioContext = null;
-        } else if (typeof audioContext.suspend === 'function') {
-          audioContext.suspend();
-        }
+      audio.removeEventListener('ended', playbackEnded);
+      audio.removeEventListener('error', playbackFailed);
+      if (status === 'error' && !audio.paused) {
+        audio.pause();
       }
-      result('audio', 'tone', 'Web Audio test tone', status, detail);
+      result('audio', 'tone', 'Audio test tone', status, detail, {
+        method: 'html-audio',
+        mediaErrorCode: audio.error ? audio.error.code : null
+      });
       element('audio-feedback').textContent = detail;
       button.disabled = false;
       render('audio');
     }
 
-    if (!AudioContext) {
-      finish('unsupported', 'Web Audio is unavailable.');
+    function playbackEnded() {
+      finish('manual_verification', 'Playback finished. Record whether you heard the tone.');
+    }
+
+    function playbackFailed() {
+      finish('error', 'Safari could not load or play the test tone.');
+    }
+
+    if (typeof audio.play !== 'function') {
+      finish('unsupported', 'HTML audio playback is unavailable.');
       return;
     }
 
+    audio.addEventListener('ended', playbackEnded);
+    audio.addEventListener('error', playbackFailed);
+    timeout = window.setTimeout(function () {
+      finish('error', 'Audio playback did not finish in time. Tap Play test tone to retry.');
+    }, 8000);
     try {
-      audioContext = audioContext || new AudioContext();
-      var oscillator = audioContext.createOscillator();
-      var gain = audioContext.createGain();
-      var start = audioContext.currentTime;
-      oscillator.frequency.value = 440;
-      gain.gain.setValueAtTime(0.001, start);
-      gain.gain.linearRampToValueAtTime(0.12, start + 0.03);
-      gain.gain.linearRampToValueAtTime(0.001, start + 0.4);
-      oscillator.connect(gain);
-      gain.connect(audioContext.destination);
-      oscillator.onended = function () {
-        oscillator.disconnect();
-        gain.disconnect();
-        finish('manual_verification', 'Tone scheduled and ended. Record whether you heard it.');
-      };
-      timeout = window.setTimeout(function () { finish('error', 'Audio playback did not finish in time.'); }, 2500);
-      if (audioContext.state !== 'running' && typeof audioContext.resume === 'function') {
-        var resumed = audioContext.resume();
-        if (resumed && typeof resumed.catch === 'function') {
-          resumed.catch(function (error) { finish('error', error.message); });
-        }
+      if (audio.error) {
+        audio.load();
+      } else if (audio.currentTime > 0) {
+        audio.currentTime = 0;
       }
-      oscillator.start(start);
-      oscillator.stop(start + 0.4);
+      var playing = audio.play();
+      if (playing && typeof playing.catch === 'function') {
+        playing.catch(function () { playbackFailed(); });
+      }
     } catch (error) {
       finish('error', error.message);
     }
@@ -649,9 +688,9 @@
   result('performance', 'canvas', 'Canvas 2D drawing', 'not_tested');
   result('performance', 'frames', 'Animation frame intervals', 'not_tested');
   result('network', 'asset', 'Same-origin asset load', 'not_tested');
-  result('audio', 'tone', 'Web Audio test tone', 'not_tested');
+  result('audio', 'tone', 'Audio test tone', 'not_tested');
   ['performance', 'network', 'audio'].forEach(render);
-  resetTouch();
+  restoreTouch();
   captureEnvironment();
   checkCompatibility();
   checkRecord();

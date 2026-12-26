@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="../../shared/css/base.css">
   <link rel="stylesheet" href="diagnostics.css">
   <script defer src="../../shared/js/storage.js"></script>
-  <script defer src="../../shared/js/platform.js"></script>
-  <script defer src="diagnostics.js"></script>
+  <script defer src="../../shared/js/platform.js?v=0.1.1"></script>
+  <script defer src="diagnostics.js?v=0.1.1"></script>
   <title>Device Diagnostics · My iPad</title>
 </head>
 <body>
@@ -19,7 +19,7 @@
       <a class="back-link" data-app-navigation href="../../">‹ My iPad</a>
       <div class="app-heading">
         <div>
-          <p class="eyebrow">iPad Mini Platform · v0.1</p>
+          <p class="eyebrow">iPad Mini Platform · v0.1.1</p>
           <h1>Device Diagnostics</h1>
         </div>
         <button class="primary" id="run-checks" type="button">Run automated checks</button>
@@ -60,8 +60,9 @@
           <button type="button" data-target="C">C</button>
         </div>
         <p class="feedback" id="touch-feedback" role="status">Waiting for input.</p>
+        <p class="feedback" id="touch-storage-feedback" role="status"></p>
         <ul class="results" id="touch-results"></ul>
-        <p class="hint">Latency measures event timestamp to handler. Clicks following touch on the same target are flagged as possible duplicates.</p>
+        <p class="hint">Latency measures event timestamp to handler. Clicks following touch on the same target are flagged as possible duplicates. Counts are saved on this device until you reset them.</p>
         <div class="actions"><button id="reset-touch" type="button">Reset counts</button></div>
       </section>
 
@@ -75,9 +76,10 @@
 
       <section class="panel" aria-labelledby="audio-title">
         <h2 id="audio-title">Audio playback</h2>
-        <p class="hint">Play a short test tone, then record whether you heard it.</p>
+        <p class="hint">Turn up the media volume, play the test tone, and record whether you heard it.</p>
         <ul class="results" id="audio-results"></ul>
         <div class="actions"><button id="play-tone" type="button">Play test tone</button></div>
+        <audio id="test-tone" preload="none" src="test-tone.wav"></audio>
         <p class="feedback" id="audio-feedback" role="status"></p>
         <label for="manual-audio">Tone audible</label>
         <select id="manual-audio" data-observation="audioAudibility">

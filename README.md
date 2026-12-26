@@ -1,6 +1,6 @@
 # iPad Mini Application Platform
 
-A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1 includes the **My iPad** launcher and **Device Diagnostics**. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
+A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.1 includes the **My iPad** launcher and **Device Diagnostics**. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
 
 ## Develop locally
 
@@ -31,7 +31,7 @@ To add an application, create `apps/<app-name>/index.html` with app-specific ass
 
 Open the published launcher in Safari. Tap **Share → Add to Home Screen → Add**, then open **My iPad** from the home screen. Follow the [physical-device checklist](tests/device-test-checklist.md) in both Safari and home screen mode. Keep the reports separate so storage and display mode can be compared between contexts.
 
-In Diagnostics, basic browser and storage checks run at load. **Run automated checks** also measures network and rendering performance. Use the touch controls and audio button, then record the manual observations. The persistence record is stored locally until replaced or cleared. Observations and diagnostic measurements live in the current page, so export them before closing.
+In Diagnostics, basic browser and storage checks run at load. **Run automated checks** also measures network and rendering performance. Use the touch controls and audio button, then record the manual observations. Touch counts and latency measurements are saved on the device until you reset them or clear the site’s data. The persistence record is also stored locally. Export the other measurements and manual observations before closing the page.
 
 Use **Download JSON** or **Select JSON text** and Safari’s Copy command. The report includes the browser user agent and any notes you enter. Review it before sharing, and keep device reports out of the public repository.
 

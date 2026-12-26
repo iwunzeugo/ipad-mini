@@ -29,7 +29,8 @@ ipad-mini/
 │   └── diagnostics/
 │       ├── index.html
 │       ├── diagnostics.css
-│       └── diagnostics.js
+│       ├── diagnostics.js
+│       └── test-tone.wav
 └── tests/
     └── device-test-checklist.md
 ```
@@ -40,7 +41,7 @@ All assets are served statically. Browser capabilities are detected at runtime w
 
 ## Diagnostics
 
-The application captures browser-reported environment fields, checks selected language features and browser APIs, probes storage with reversible writes, measures event counts and timing, runs bounded benchmarks on request, plays a user-initiated test tone, and tests same-origin asset loading. The asset probe uses XMLHttpRequest with a unique query parameter and verifies the expected stylesheet marker. It retains the latest 20 attempts for comparison during Wi-Fi recovery. Animation benchmarks sample 45 frame intervals with a four-second timeout. Touch timing uses event timestamps where their clock can be compared to handler time. Counts include possible compatibility clicks after touch input.
+The application captures browser-reported environment fields, checks selected language features and browser APIs, probes storage with reversible writes, measures event counts and timing, runs bounded benchmarks on request, plays a user-initiated WAV test tone through HTML audio, and tests same-origin asset loading. The asset probe uses XMLHttpRequest with a unique query parameter and verifies the expected stylesheet marker. It retains the latest 20 attempts for comparison during Wi-Fi recovery. Animation benchmarks sample 45 frame intervals with a four-second timeout. Touch timing uses event timestamps where their clock can be compared to handler time. Counts include possible compatibility clicks after touch input. The latest counts and latency summary are restored from localStorage and cleared by Reset counts.
 
 A persistent probe record includes its creation time and page instance ID so subsequent visits can confirm whether it survived. Manual observations cover layout, standalone behavior, persistence, touch responsiveness and audio audibility. Performance is reported in measured units. Device model, RAM and CPU speed require independent confirmation.
 

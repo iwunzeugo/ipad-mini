@@ -8,6 +8,7 @@ Use an iPad Mini 2 running iOS 12.5.x. Record the iOS version from **Settings â†
 - [ ] Keep orientation lock off. Rotate the launcher and Diagnostics in both directions and verify readable text, usable controls, no horizontal overflow, and updated viewport dimensions. Record both layouts in Diagnostics.
 - [ ] Run automated checks and record unexpected feature, storage or benchmark results. Keep the app visible during the benchmarks.
 - [ ] Tap each touch target and rapidly alternate targets. Compare visible feedback and activation counts against your actions. Note missed taps, unexpected repeats and subjective responsiveness.
+- [ ] Close and reopen Diagnostics to verify that touch counts are restored. Tap **Reset counts**, then reopen again to confirm they remain cleared.
 - [ ] Tap **Play test tone** with media volume audible. Record whether the tone is heard.
 - [ ] Tap **Retry asset load** on Wi-Fi. With Diagnostics still open, disconnect Wi-Fi and retry. Confirm a clear error, reconnect Wi-Fi, and retry until the asset succeeds. Record the sequence and timing.
 - [ ] Tap **Save record** and note its timestamp. Close the Safari tab, reopen the published URL, return to Diagnostics and tap **Check record**. Compare the timestamp and record your observation.
