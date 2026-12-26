@@ -1,6 +1,6 @@
 # iPad Mini Application Platform
 
-A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.2 includes the **My iPad** launcher and **Device Diagnostics**. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
+A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.3 includes the **My iPad** launcher and **Device Diagnostics**. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
 
 ## Develop locally
 
@@ -33,6 +33,6 @@ Open the published launcher in Safari. Tap **Share → Add to Home Screen → Ad
 
 In Diagnostics, basic browser and storage checks run at load. **Run automated checks** also measures network and rendering performance. Use the touch controls and audio button, then record the manual observations. Touch counts and latency measurements are saved in localStorage and backed up in IndexedDB when available. Export a report to keep a copy outside Safari’s site data. The persistence record is also stored locally. Export the other measurements and manual observations before closing the page.
 
-Use **Download JSON** or **Select JSON text** and Safari’s Copy command. The report includes the browser user agent and any notes you enter. Review it before sharing, and keep device reports out of the public repository.
+Use **Select JSON to copy** or **Download or select JSON** and Safari’s Copy command. The report includes the browser user agent and any notes you enter. Review it before sharing, and keep device reports out of the public repository.
 
 A desktop browser run can verify the workflow. The physical iPad supplies the compatibility evidence.
