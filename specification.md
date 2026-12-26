@@ -50,3 +50,8 @@ Reports use JSON schema version 1. Each report contains the platform version, se
 ## Roadmap
 
 After implementation, publish to GitHub Pages, collect reports on the target iPad, and use them to guide later applications. The first planned substantive app is a child-oriented arithmetic practice game. Offline caching, service workers, accounts, cloud synchronization, external AI integrations and native apps are outside v0.1.
+
+
+## Development lab
+
+GitHub Actions runs automated smoke tests using pinned Playwright WebKit on Ubuntu 24.04. The initial smoke workflow passed on run 51981832793. The virtual viewport is 768 × 1024 CSS pixels (landscape 1024 × 768), with device scale factor 2 and touch/mobile rendering enabled. Screenshot artifacts use synthetic browser sessions and expire after seven days. Modern WebKit is a regression-testing approximation, not an iOS 12 Safari emulator. Historical engine fidelity and screenshot retrieval are not yet verified. Physical-device validation remains authoritative. Treat all repository and CI content as public; see AGENTS.md for privacy requirements.
