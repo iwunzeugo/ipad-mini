@@ -54,4 +54,9 @@ After implementation, publish to GitHub Pages, collect reports on the target iPa
 
 ## Development lab
 
-GitHub Actions runs automated smoke tests using pinned Playwright WebKit on Ubuntu 24.04. The initial smoke workflow passed on run 51981832793. The virtual viewport is 768 × 1024 CSS pixels (landscape 1024 × 768), with device scale factor 2 and touch/mobile rendering enabled. Screenshot artifacts use synthetic browser sessions and expire after seven days. Modern WebKit is a regression-testing approximation, not an iOS 12 Safari emulator. Historical engine fidelity and screenshot retrieval are not yet verified. Physical-device validation remains authoritative. Treat all repository and CI content as public; see AGENTS.md for privacy requirements.
+GitHub Actions runs automated smoke tests using pinned Playwright WebKit on Ubuntu 24.04. The initial smoke workflow passed on run 51981832793. The virtual viewport is 768 × 1024 CSS pixels (landscape 1024 × 768), with device scale factor 2 and touch/mobile rendering enabled. Screenshot artifacts use synthetic browser sessions and expire after seven days. Modern WebKit is a regression-testing approximation, not an iOS 12 Safari emulator. Screenshot generation and retrieval were verified on run 51982552692. Historical engine fidelity is not verified. Physical-device validation remains authoritative. Treat all repository and CI content as public; see AGENTS.md for privacy requirements.
+
+
+## Physical-device validation and debugging
+
+Default to guided interactive testing on the target iPad, with observations reported conversationally. Use the virtual lab to investigate and regression-test corrections. Escalate to manual JSON diagnostic export when exact measurements or recorded results are needed; share reports privately, never in the public repository. Defer automated remote reporting until repeated manual transfers demonstrate a meaningful need. No remote reporting infrastructure is required for the initial platform.
