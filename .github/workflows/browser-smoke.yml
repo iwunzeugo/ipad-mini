@@ -23,16 +23,24 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 --directory .. > /tmp/ipad-http.log 2>&1 &
           node <<'JS'
           const { webkit } = require('playwright');
+          const fs = require('node:fs');
+          fs.mkdirSync(process.env.RUNNER_TEMP + '/ipad-screenshots', { recursive: true });
+          const capture = (page, name) => page.screenshot({ path: process.env.RUNNER_TEMP + '/ipad-screenshots/' + name + '.png', animations: 'disabled' });
           const assert = require('node:assert/strict');
           (async () => {
             const browser = await webkit.launch();
             try {
               const page = await browser.newPage({ viewport: { width: 768, height: 1024 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+              console.log('Virtual browser version:', browser.version());
               const errors = [];
               page.on('pageerror', e => errors.push(e.message));
               page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
               await page.goto('http://127.0.0.1:8000/ipad-mini/');
               await page.getByRole('heading', { name: 'My iPad', exact: true }).waitFor();
+              await capture(page, 'launcher-portrait');
+              await page.setViewportSize({width:1024,height:768});
+              await capture(page, 'launcher-landscape');
+              await page.setViewportSize({width:768,height:1024});
               await page.getByRole('link', { name: /Diagnostics/ }).click();
               await page.getByRole('heading', { name: 'Device Diagnostics' }).waitFor();
               await page.waitForFunction(() => document.querySelector('#environment').children.length > 0);
@@ -40,6 +48,7 @@ jobs:
               for (const size of [{width:768,height:1024},{width:1024,height:768}]) {
                 await page.setViewportSize(size);
                 assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Horizontal overflow');
+                await capture(page, 'diagnostics-' + (size.width < size.height ? 'portrait' : 'landscape'));
               }
               console.log('PASS portrait and landscape overflow');
               await page.locator('#save-record').click();
@@ -62,3 +71,11 @@ jobs:
             } finally { await browser.close(); }
           })().catch(e => { console.error(e); process.exitCode = 1; });
           JS
+      - name: Upload synthetic screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: virtual-ipad-screenshots
+          path: ${{ runner.temp }}/ipad-screenshots/*.png
+          retention-days: 7
+          if-no-files-found: warn
