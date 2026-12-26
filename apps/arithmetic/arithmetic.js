@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.0 — local Safari port. */
+/* Arithmetic Practice 18.1.1 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.0';
+    const GAME_VERSION = '18.1.1';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };
@@ -926,6 +926,8 @@ const Store = (() => {
         const w = ui.window; // recs newest first
         return w === 's5' ? recs.slice(0, 5) : w === 's10' ? recs.slice(0, 10) : w === 'd30' ? recs.filter(r => r.started_at_ms > Date.now() - 30 * 864e5) : recs;
     };
+    // iOS 12 has no color-mix(): shade with a translucent colour over the page background.
+    const tint = (name, percent) => `rgba(var(--${name}-rgb),${Math.round(percent) / 100})`;
     const heatStyle = l => `--c:var(--h${l})${l === 5 ? ';--t:var(--h5t)' : ''}`;
     const SHORT = ['', 'Low', 'Mixed', 'Slow', 'Closer', 'Quick'];
     /* ---------- Parent: rendering ---------- */
@@ -1036,7 +1038,7 @@ const Store = (() => {
         const n = Array.from({ length: L.max }, (_, i) => i + 1), m = new Map();
         qs.forEach(q => { const k = q.quantity + ',' + q.attempts[0].selected_answer; m.set(k, (m.get(k) || 0) + 1); });
         const top = Math.max(1, ...flatMap(n, r => n.filter(c => c !== r).map(c => m.get(r + ',' + c) || 0)));
-        return `<div><h3>${f === 'how_many' ? 'Saw a group, picked a numeral' : 'Saw a numeral, picked a group'}</h3><p class="small mute">Rows: the number shown. Columns: the number picked.</p><div class="scroll"><div class="heat mix" style="grid-template-columns:24px repeat(${n.length},minmax(32px,1fr))"><span></span>${n.map(c => `<span>${c}</span>`).join('')}${n.map(r => `<span>${r}</span>` + n.map(c => { const v = m.get(r + ',' + c) || 0; return `<b class="${r === c ? 'ok' : ''}" ${v && r !== c ? `style="--c:color-mix(in oklab,var(--h1) ${Math.round(v / top * 80 + 20)}%,var(--bg))"` : ''} title="${r} shown, ${c} picked: ${v}">${v || ''}</b>`; }).join('')).join('')}</div></div></div>`;
+        return `<div><h3>${f === 'how_many' ? 'Saw a group, picked a numeral' : 'Saw a numeral, picked a group'}</h3><p class="small mute">Rows: the number shown. Columns: the number picked.</p><div class="scroll"><div class="heat mix" style="grid-template-columns:24px repeat(${n.length},minmax(32px,1fr))"><span></span>${n.map(c => `<span>${c}</span>`).join('')}${n.map(r => `<span>${r}</span>` + n.map(c => { const v = m.get(r + ',' + c) || 0; return `<b class="${r === c ? 'ok' : ''}" ${v && r !== c ? `style="--c:${tint('h1', v / top * 80 + 20)}"` : ''} title="${r} shown, ${c} picked: ${v}">${v || ''}</b>`; }).join('')).join('')}</div></div></div>`;
     }
     function panels(L) {
         const n = Array.from({ length: L.max }, (_, i) => i + 1);
@@ -1062,7 +1064,7 @@ const Store = (() => {
             else {
                 const f = ui.mode === 'acc' ? v.accuracy : ui.mode === 'speed' ? (v.median === null ? null : v.median / slow) : v.observations / top;
                 sub = ui.mode === 'acc' ? (v.accuracy === null ? '–' : Math.round(v.accuracy * 100) + '%') : ui.mode === 'speed' ? sec(v.median) : v.observations;
-                st = f === null ? '' : `--c:color-mix(in oklab,var(--blue) ${Math.round(f * 50 + 4)}%,var(--bg))`;
+                st = f === null ? '' : `--c:${tint('blue', f * 50 + 4)}`;
             }
             return `<button data-act="pick" data-v="${id}" aria-pressed="${ui.pick === id}" style="${st}" aria-label="${label}: ${c.level || ui.mode !== 'class' && !fam ? '' : 'not enough evidence, '}${labelOf(c)}, ${plural(v.observations, 'answer')}">${label}<small>${sub}</small></button>`;
         };

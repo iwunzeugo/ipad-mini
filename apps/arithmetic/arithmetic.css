@@ -1,8 +1,9 @@
 
 :root{color-scheme:light dark;--bg:#fff;--ink:#211e46;--mute:#5b5880;--line:#dcdaea;--panel:#f4f3fb;--blue:#3346d3;--onblue:#fff;--bad:#b3261e;
 --h0:#e6e5ec;--h1:#f2a097;--h2:#fbc188;--h3:#fae27f;--h4:#bde6a8;--h5:#25834a;--h5t:#fff;
+--blue-rgb:51,70,211;--h1-rgb:242,160,151;/* same colours as --blue and --h1, for rgba() */
 --round:"Arial Rounded MT Bold",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{--bg:#15142b;--ink:#eeecff;--mute:#aeabd2;--line:#383560;--panel:#201e3e;--blue:#93a1ff;--onblue:#15142b;--bad:#ff9d94;--h0:#3b3a4d;--h1:#8f3030;--h2:#8a5116;--h3:#75660f;--h4:#39693a;--h5:#6bd992;--h5t:#10240f}.note.warn{background:#4a3f16}}
+@media (prefers-color-scheme:dark){:root{--bg:#15142b;--ink:#eeecff;--mute:#aeabd2;--line:#383560;--panel:#201e3e;--blue:#93a1ff;--onblue:#15142b;--bad:#ff9d94;--h0:#3b3a4d;--h1:#8f3030;--h2:#8a5116;--h3:#75660f;--h4:#39693a;--h5:#6bd992;--h5t:#10240f;--blue-rgb:147,161,255;--h1-rgb:143,48,48}.note.warn{background:#4a3f16}}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:hidden}
