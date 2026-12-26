@@ -85,3 +85,7 @@ Actual browser capabilities and viewport dimensions must be established through 
 ## Privacy by design
 
 Treat the repository, commit messages, issues, pull requests, CI logs and artifacts, and deployed GitHub Pages assets as public. Do not include personal names, identifying household details, real learner records, private diagnostic reports, credentials, or other sensitive information. Use synthetic fixtures and generic labels. Keep personal application data on the device by default; do not transmit it to external services without explicit approval and a privacy review. Never embed secrets in client-side code. Review changes for accidental disclosure before committing.
+
+## Safari-first operation
+
+Use ordinary Safari tabs and bookmark the root launcher. Standalone Home Screen installation is optional and no longer a release requirement. Validate layout and persistence in Safari; do not require shortcut replacement or implement custom standalone update machinery. See specification.md for observed limitations.
