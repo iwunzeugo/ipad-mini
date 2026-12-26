@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="../../shared/css/base.css">
   <link rel="stylesheet" href="diagnostics.css">
   <script defer src="../../shared/js/storage.js"></script>
-  <script defer src="../../shared/js/platform.js?v=0.1.2"></script>
-  <script defer src="diagnostics.js?v=0.1.2"></script>
+  <script defer src="../../shared/js/platform.js?v=0.1.3"></script>
+  <script defer src="diagnostics.js?v=0.1.3"></script>
   <title>Device Diagnostics · My iPad</title>
 </head>
 <body>
@@ -19,7 +19,7 @@
       <a class="back-link" data-app-navigation href="../../">‹ My iPad</a>
       <div class="app-heading">
         <div>
-          <p class="eyebrow">iPad Mini Platform · v0.1.2</p>
+          <p class="eyebrow">iPad Mini Platform · v0.1.3</p>
           <h1>Device Diagnostics</h1>
         </div>
         <button class="primary" id="run-checks" type="button">Run automated checks</button>
@@ -113,8 +113,8 @@
         <h2 id="export-title">Diagnostic report</h2>
         <p class="hint">Export the current results and observations. Select JSON text to copy the report on browsers where downloads are unreliable.</p>
         <div class="actions">
-          <button class="primary" id="download-report" type="button">Download JSON</button>
-          <button id="select-report" type="button">Select JSON text</button>
+          <button id="download-report" type="button">Download or select JSON</button>
+          <button class="primary" id="select-report" type="button">Select JSON to copy</button>
         </div>
         <p class="feedback" id="report-feedback" role="status"></p>
         <div id="report-text" hidden>
