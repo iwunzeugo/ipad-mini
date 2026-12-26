@@ -25,8 +25,9 @@ Use an iPad Mini 2 running iOS 12.5.x. Record the iOS version from **Settings �
 
 Physical-device compatibility remains open until these checks have been performed on the target iPad.
 
-## Arithmetic Practice 18.1.2 (ordinary Safari)
+## Arithmetic Practice 18.1.3 (ordinary Safari)
 
+- [ ] Open Parent → Settings and confirm the game version at the top matches this heading.
 - [ ] Open from the launcher; verify two generic learners and My iPad navigation. Set local names in Parent → Settings, return to start and confirm the labels.
 - [ ] Test foundational addition in portrait and landscape with expanded address bar; check stable equation placement, three fully visible answer targets, incorrect retry and correct feedback.
 - [ ] Test counting in both directions: touch objects and verify highlights/optional speech; match a numeral to pictures. Rotate during a session.

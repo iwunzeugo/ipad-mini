@@ -1,6 +1,6 @@
 # iPad Mini Application Platform
 
-A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.3 includes the **My iPad** launcher and **Device Diagnostics**. Arithmetic Practice 18.1.2 provides eleven counting and arithmetic levels, private local learner profiles, timed practice and a parent dashboard. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
+A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.3 includes the **My iPad** launcher and **Device Diagnostics**. Arithmetic Practice 18.1.3 provides eleven counting and arithmetic levels, private local learner profiles, timed practice and a parent dashboard. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
 
 ## Develop locally
 
