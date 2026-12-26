@@ -84,38 +84,7 @@ jobs:
               console.log('PASS automated checks and JSON report');
               await page.locator('.back-link').click();
               await page.getByRole('heading', { name: 'My iPad', exact: true }).waitFor();
-              await page.getByRole('link', {name:/Arithmetic Practice/}).click();
-              for (const size of [{width:768,height:954},{width:1024,height:698}]) {
-                await page.setViewportSize(size);
-                assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && document.documentElement.scrollHeight <= innerHeight + 1));
-                const equation = page.locator('#equation');
-                const buttons = page.locator('.answer');
-                const box = await equation.boundingBox();
-                const first = await buttons.first().boundingBox();
-                assert(first.x >= box.x + box.width && first.height >= 44 && first.width >= 44);
-                await capture(page, 'arithmetic-' + (size.width < size.height ? 'portrait' : 'landscape'));
-                for (let i=0;i<5;i++) {
-                  const problem = await equation.innerText();
-                  const match = /^(\d) \+ (\d) = \?$/.exec(problem);
-                  assert(match);
-                  const sum = Number(match[1])+Number(match[2]);
-                  assert(sum <= 5);
-                  const choices = (await buttons.allTextContents()).map(Number);
-                  assert.equal(new Set(choices).size,3);
-                  assert(choices.every(n=>Number.isInteger(n)&&n>=0&&n<=5));
-                  assert(choices.includes(sum));
-                  await buttons.nth(choices.findIndex(n=>n!==sum)).tap();
-                  assert.equal(await equation.innerText(),problem);
-                  assert.equal(await page.locator('#feedback').innerText(),'Try again');
-                  await buttons.nth(choices.indexOf(sum)).tap();
-                  assert.equal(await page.locator('#feedback').innerText(),'Correct!');
-                  assert.equal(await page.locator('.answer:disabled').count(),3);
-                  await page.waitForFunction(old=>document.getElementById('equation').textContent!==old,problem);
-                }
-              }
-              await page.locator('.back-link').click();
-              await page.getByRole('heading', {name:'My iPad',exact:true}).waitFor();
-              console.log('PASS arithmetic gameplay, orientation and navigation');
+              await require('./tests/arithmetic-smoke.cjs')(page, capture);
               assert.deepEqual(errors, []);
               console.log('PASS return navigation and no uncaught page or HTTP errors');
             } finally { await browser.close(); }

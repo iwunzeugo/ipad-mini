@@ -1,19 +1,54 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arithmetic Practice</title>
-<link rel="stylesheet" href="../../shared/css/base.css">
-<link rel="stylesheet" href="arithmetic.css?v=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="arithmetic.css?v=18.1.0">
 <script defer src="../../shared/js/platform.js?v=0.1.3"></script>
-<script defer src="arithmetic.js?v=1"></script>
+<script defer src="../../shared/js/storage.js?v=0.1.3"></script>
+<script defer src="arithmetic.js?v=18.1.0"></script>
 </head>
-<body class="arithmetic">
-<header class="game-header"><a class="back-link" data-app-navigation href="../../">‹ My iPad</a><h1>Arithmetic Practice</h1></header>
-<main class="game">
-<section class="problem"><p>Choose the answer</p><div id="equation" aria-live="polite"></div><p id="feedback" role="status"></p></section>
-<div class="answers" aria-label="Answer choices"><button type="button" class="answer"></button><button type="button" class="answer"></button><button type="button" class="answer"></button></div>
+<body>
+
+
+<section id="start" class="child" aria-label="Start">
+  <a class="quiet home" data-app-navigation href="../../">‹ My iPad</a><span id="setup"></span>
+  <button id="toparent" class="quiet" data-act="parent">Parent</button>
+  <div class="hello">
+    <h1 id="hi">Who’s playing?</h1>
+    <div class="who" id="who"></div>
+    <button id="go" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.6v16.8a1.6 1.6 0 0 0 2.4 1.4l14-8.4a1.6 1.6 0 0 0 0-2.8l-14-8.4A1.6 1.6 0 0 0 6 3.6Z" fill="currentColor"/></svg>Start</button>
+    <button id="swap" class="quiet" data-act="who" hidden></button>
+  </div>
+  <svg id="stairs" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Ten columns of blocks climbing from one to ten"></svg>
+</section>
+
+
+<section id="play" class="child" aria-label="Practice" hidden>
+  <div class="in">
+    <div class="top"><button id="stop" class="quiet" aria-label="Finish session">✕</button><div id="bar" role="presentation"><i></i></div></div>
+    <div id="card"><div id="eq" role="img"></div><div id="ans"></div><div id="big" aria-hidden="true"></div></div>
+  </div>
+  <div id="say" class="sr" aria-live="polite"></div>
+</section>
+<section id="done" class="child" aria-label="Celebration" hidden>
+  <div class="stars" aria-hidden="true"></div>
+  <h2 tabindex="-1">Amazing job!</h2>
+  <p id="didit"></p>
+  <button class="quiet lft" data-act="who">Start screen</button>
+  <button class="quiet" data-act="review-last">Parent: review session</button>
+</section>
+
+
+<main id="parent" hidden>
+  <header class="phead"><a class="btn home-parent" data-app-navigation href="../../">‹ My iPad</a><h1>Arithmetic</h1><span id="status" class="small mute" role="status"></span><button class="btn" data-act="who">Start screen</button></header>
+  <div class="kids" role="group" aria-label="Child"></div>
+  <nav class="tabs" aria-label="Parent sections"></nav>
+  <div id="view"></div>
 </main>
-</body>
-</html>
+<div id="dlg-backdrop" hidden><div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgh" tabindex="-1"></div></div>
+
+
+
+</body></html>

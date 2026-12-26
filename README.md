@@ -1,6 +1,6 @@
 # iPad Mini Application Platform
 
-A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.3 includes the **My iPad** launcher and **Device Diagnostics**. Arithmetic Practice v0.1 is also available from the launcher. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
+A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.3 includes the **My iPad** launcher and **Device Diagnostics**. Arithmetic Practice 18.1.0 provides eleven counting and arithmetic levels, private local learner profiles, timed practice and a parent dashboard. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
 
 ## Develop locally
 
@@ -29,7 +29,7 @@ To add an application, create `apps/<app-name>/index.html` with app-specific ass
 
 ## Verify the iPad
 
-Open the published launcher in Safari. Tap **Share → Add to Home Screen → Add**, then open **My iPad** from the home screen. Follow the [physical-device checklist](tests/device-test-checklist.md) in both Safari and home screen mode. Keep the reports separate so storage and display mode can be compared between contexts.
+Open the published launcher in ordinary Safari and follow the [physical-device checklist](tests/device-test-checklist.md). Home screen mode is optional and is not a release gate.
 
 In Diagnostics, basic browser and storage checks run at load. **Run automated checks** also measures network and rendering performance. Use the touch controls and audio button, then record the manual observations. Touch counts and latency measurements are saved in localStorage and backed up in IndexedDB when available. Export a report to keep a copy outside Safari’s site data. The persistence record is also stored locally. Export the other measurements and manual observations before closing the page.
 
@@ -40,3 +40,7 @@ A desktop browser run can verify the workflow. The physical iPad supplies the co
 ## Safari-first operation
 
 Use ordinary Safari tabs and bookmark the root launcher. Standalone Home Screen installation is optional and no longer a release requirement. Validate layout and persistence in Safari; do not require shortcut replacement or implement custom standalone update machinery. See specification.md for observed limitations.
+
+## Arithmetic Practice
+
+Open Arithmetic Practice from My iPad. In Parent → Settings, configure two local learner display names; the stable identifiers are `learner1` and `learner2`. Each learner has independent level, duration and history. Parent Practice selects a level and official or software-test classification; Progress and History provide analysis and review; Settings exports JSON and three CSV tables, restores backups and configures thresholds and distractors. Data and names stay in this browser. Export periodically and keep backups private. Before importing older named-profile records, set matching display names locally; unknown profile IDs are rejected rather than assigned silently. Pre-profile schema 2.0 records map to learner1. There is no cloud synchronization.

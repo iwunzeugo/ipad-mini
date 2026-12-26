@@ -24,3 +24,12 @@ Use an iPad Mini 2 running iOS 12.5.x. Record the iOS version from **Settings â†
 - [ ] Export a separate standalone-session report. Review notes for personal information before sharing the reports privately.
 
 Physical-device compatibility remains open until these checks have been performed on the target iPad.
+
+## Arithmetic Practice 18.1.0 (ordinary Safari)
+
+- [ ] Open from the launcher; verify two generic learners and My iPad navigation. Set local names in Parent â†’ Settings, return to start and confirm the labels.
+- [ ] Test foundational addition in portrait and landscape with expanded address bar; check stable equation placement, three fully visible answer targets, incorrect retry and correct feedback.
+- [ ] Test counting in both directions: touch objects and verify highlights/optional speech; match a numeral to pictures. Rotate during a session.
+- [ ] Finish early with two taps, then run a short software test to natural completion. Check progress bar, celebration and parent history, attempts and review notes; confirm excluded tests do not count in progress.
+- [ ] Force-close Safari during practice and reopen; confirm interrupted record recovery, completed history and settings. Check both learner histories independently.
+- [ ] Inspect Progress, heatmaps, charts, demo isolation, JSON/CSV text selection, JSON import and duplicate handling. Keep actual records private. Confirm return to My iPad.
