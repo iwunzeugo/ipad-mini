@@ -54,7 +54,7 @@ After implementation, publish to GitHub Pages, collect reports on the target iPa
 
 ## Development lab
 
-GitHub Actions runs automated smoke tests using pinned Playwright WebKit on Ubuntu 24.04. The initial smoke workflow passed on run 51981832793. The virtual viewport is 768 × 954 CSS pixels (landscape 1024 × 698), matching measured Safari with expanded address bar, with device scale factor 2 and touch/mobile rendering enabled. Screenshot artifacts use synthetic browser sessions and expire after seven days. Modern WebKit is a regression-testing approximation, not an iOS 12 Safari emulator. Screenshot generation and retrieval were verified on run 51982552692. Historical engine fidelity is not verified. Physical-device validation remains authoritative. Treat all repository and CI content as public; see AGENTS.md for privacy requirements.
+GitHub Actions runs automated smoke tests using pinned Playwright WebKit on Ubuntu 24.04. The initial smoke workflow passed on run 51981832793. The virtual viewport is 768 × 954 CSS pixels (landscape 1024 × 698), representing ordinary Safari with the address bar expanded, with device scale factor 2 and touch/mobile rendering enabled. Screenshot artifacts use synthetic browser sessions and expire after seven days. Modern WebKit is a regression-testing approximation, not an iOS 12 Safari emulator. Screenshot generation and retrieval were verified on run 51982552692. Historical engine fidelity is not verified. Physical-device validation remains authoritative. Treat all repository and CI content as public; see AGENTS.md for privacy requirements.
 
 
 ## Physical-device validation and debugging
@@ -62,14 +62,14 @@ GitHub Actions runs automated smoke tests using pinned Playwright WebKit on Ubun
 Default to guided interactive testing on the target iPad, with observations reported conversationally. Use the virtual lab to investigate and regression-test corrections. Escalate to manual JSON diagnostic export when exact measurements or recorded results are needed; share reports privately, never in the public repository. Defer automated remote reporting until repeated manual transfers demonstrate a meaningful need. No remote reporting infrastructure is required for the initial platform.
 
 
-## Initial physical-device findings (2026-12-26)
+## Public record of device testing
 
-On platform v0.1.2, the target device reports iOS 12.5.8, Safari 12.1.2, AppleWebKit 605.1.15, standalone portrait viewport 768 × 1004, CSS screen 768 × 1024, DPR 2. User observations confirm launcher and diagnostics navigation, standalone display, automated checks completing, audible audio and registered taps. A photograph confirms persistence of a saved record from an earlier page instance following user-reported closure and reopening. Visible capability probes report support for block scope/const, arrow and async functions, promises, Fetch, XMLHttpRequest, touch events, animation frames, Web Audio, HTML audio, flexbox, localStorage and sessionStorage. Optional chaining and nullish coalescing are unsupported; avoid both in deployed scripts. A new root-URL Home Screen installation displays v0.1.2; an earlier shortcut created from Diagnostics displayed v0.1.1. Existing-installation update behavior remains unresolved. Subsequent user-guided tests confirm restart persistence, landscape viewport 1024 × 748 with accessible controls, network failure and recovery without restart, and JSON generation with selected text for copying. Actual report transfer and detailed automated measurements remain unverified. Keep original photos and reports private.
+Keep physical-device results, measurements, photographs and exported reports private. This specification states requirements and test procedures only. Optional chaining and nullish coalescing are not available on the target browser; avoid both in deployed scripts.
 
 
 ## v0.1.3 maintenance release
 
-Virtual viewport matches measured standalone dimensions. CI parses application and shared JavaScript as ECMAScript 2018 classic scripts using Acorn; this is a conservative syntax gate, not a complete Safari API compatibility test. JSON selection is the primary export action, with download or copy fallback available. Storage keys and schema remain unchanged. Existing-installation update and persistence across release were subsequently verified on the physical iPad. Diagnostics displayed v0.1.3 while the launcher initially displayed v0.1.2; navigating back via the My iPad link refreshed the launcher to v0.1.3 without closure, reinstallation or clearing data. The existing saved record remained accessible. The exact cause of the temporary version mismatch was not isolated. Ordinary navigation is the first update-recovery procedure; preserve local data and avoid requiring reinstallation. All 13 initial guided validation areas passed, with JSON selection rather than direct download verified. Automated syntax and WebKit smoke tests passed on run 51985934653. Detailed benchmark values and full report transfer were not independently verified.
+CI parses application and shared JavaScript as ECMAScript 2018 classic scripts using Acorn; this is a conservative syntax gate, not a complete Safari API compatibility test. JSON selection is the primary export action, with download or copy fallback available. Storage keys and schema remain unchanged. If the launcher and an application show different versions after a release, ordinary navigation through the My iPad link is the first update-recovery procedure; preserve local data and avoid requiring reinstallation. Automated syntax and WebKit smoke tests passed on run 51985934653.
 
 ## Arithmetic Practice v0.1
 
@@ -77,15 +77,15 @@ Second application at `apps/arithmetic/`. Continuous addition practice with all 
 
 ## Safari-first runtime decision (2026-12-26)
 
-Ordinary Safari tabs are the primary supported runtime; bookmark the root launcher in Safari. Standalone Home Screen installation is optional legacy behavior, not a release acceptance requirement. During arithmetic rollout, Safari showed both apps and initial gameplay worked. The existing standalone launcher remained stale after return navigation and force closure. A newly installed shortcut using a query parameter showed both apps but could not retrieve the original saved probe record. The cause and storage isolation mechanism were not established. Do not delete existing installations as an update procedure. No custom standalone update mechanism is planned. Safari persistence and actual browser viewport dimensions were subsequently validated as described below; previous standalone measurements remain historical evidence. Full arithmetic validation and CI results remain pending.
+Ordinary Safari tabs are the primary supported runtime; bookmark the root launcher in Safari. Standalone Home Screen installation is optional legacy behavior, not a release acceptance requirement. Do not assume that a standalone shortcut refreshes after a release or shares stored data with Safari or another shortcut. Do not delete existing installations as an update procedure. No custom standalone update mechanism is planned.
 
-### Safari viewport measurements
+### Safari layout sizes
 
-Physical device, ordinary Safari with address bar expanded: portrait CSS viewport 768 × 954; landscape 1024 × 698. Reported CSS screen remains 768 × 1024 in both orientations. These are the primary virtual lab dimensions, replacing the earlier standalone baseline. Collapsed address bar dimensions remain unverified.
+Design and test for these CSS viewports, which allow for an expanded address bar: portrait 768 × 954 and landscape 1024 × 698. They are the primary virtual lab dimensions. Layouts must also tolerate a collapsed address bar.
 
-### Safari persistence validation
+### Safari persistence
 
-User saved a diagnostic probe record in ordinary Safari and confirmed it remained accessible after force-closing and reopening Safari. This verifies persistence across the tested browser restart, not indefinite retention, storage eviction resistance, or transfer between installations.
+Saved data should remain available after Safari is closed and reopened. Do not rely on indefinite retention, resistance to storage eviction, or transfer between installations.
 
 ## Arithmetic Practice 18.1.0 integration
 
