@@ -20,6 +20,8 @@ for (const [index,L] of C.LEVELS.entries()) {
   assert.equal(C.planImport(JSON.stringify(s.record),new Map()).fresh.length,1);assert.equal(C.planImport(JSON.stringify(s.record),new Map([[s.record.session_id,s.record]])).duplicates.length,1);
   assert.equal(C.summarise(C.flatten([s.record])).accuracy,0);
 }
+// iOS 12 Safari drops declarations that use color-mix(), and modern WebKit would not reveal it.
+for(const f of ['apps/arithmetic/arithmetic.js','apps/arithmetic/arithmetic.css','apps/diagnostics/diagnostics.js','apps/diagnostics/diagnostics.css','shared/css/base.css'])assert(!/color-mix\(\s*in\b/.test(fs.readFileSync(path.join(__dirname,'..',f),'utf8')),f+' uses color-mix()');
 console.log('PASS all eleven curriculum domains, deck coverage, retries, timer, record validation and duplicates');
 module.exports = async function arithmetic(page,capture) {
   const loc=s=>page.locator(s), act=(a,v)=>loc('[data-act="'+a+'"]'+(v?'[data-v="'+v+'"]':'')), tap=async(a,v)=>loc('[data-act="'+a+'"]'+(v?'[data-v="'+v+'"]':'')+':visible').first().click();
@@ -36,7 +38,17 @@ module.exports = async function arithmetic(page,capture) {
   await loc('#stop').tap();await loc('#stop').tap();await loc('#done').waitFor();await tap('review-last');await loc('#snotes').fill('Synthetic review note');await loc('#snotes').press('Tab');await tap('reviewed');let recs=await saved();assert.equal(recs.length,1);assert.equal(recs[0].questions_completed,2);assert.equal(recs[0].parent_notes,'Synthetic review note');assert.equal(recs[0].review_status,'reviewed');assert.equal(recs[0].profile_id,'learner1');assert.equal(recs[0].end_reason,'manual_finish');
   await tap('tab','progress');await capture(page,'arithmetic-progress');await tap('tab','settings');await tap('export-db');const raw=await loc('#outtext').inputValue();assert.equal(JSON.parse(raw).sessions.length,1);await tap('copy-out');await tap('close');await tap('csv','attempts');assert.match(await loc('#outtext').inputValue(),/session_id,sequence,attempt_number/);await tap('close');
   await page.reload();assert.equal(await loc('#who button').first().innerText(),'Sample <one>');await tap('parent');await tap('tab','settings');await tap('import');await loc('#intext').fill(raw);await tap('check');assert.match(await loc('#report').innerText(),/1 already here/);await tap('close');
-  await tap('demo');await loc('#view h2').first().waitFor();await tap('demo');assert.equal((await saved()).length,1);
+  await tap('demo');await loc('#view h2').first().waitFor();
+  const fills=sel=>page.locator(sel).evaluateAll(els=>els.map(el=>getComputedStyle(el).backgroundColor));
+  const shaded=(list,rgb)=>new Set(list.filter(c=>c.startsWith('rgba('+rgb+','))).size;
+  for(const learner of ['learner1','learner2']) {
+    await tap('kid',learner);
+    for(const mode of await loc('#hmode option').evaluateAll(els=>els.map(el=>el.value).filter(v=>['acc','speed','count'].includes(v)))) {
+      await loc('#hmode').selectOption(mode);assert(shaded(await fills('.heat button'),'51, 70, 211')>1,learner+' '+mode+' heatmap shading');await capture(page,'arithmetic-heatmap-'+learner+'-'+mode);
+    }
+  }
+  assert(shaded(await fills('.heat.mix b'),'242, 160, 151')>0,'Mix-up shading');
+  await tap('kid','learner1');await tap('demo');assert.equal((await saved()).length,1);
   await tap('who');await tap('player','learner2');await loc('#go').tap();await enabled();let q=await question();assert.equal(q.operation,'counting');await fits();await loc('#eq .ob .hit').first().tap();assert.equal((await question()).touches.length,1);await loc('#ans button').nth(q.choices.indexOf(q.correct_answer)).tap();await enabled();await page.reload();recs=await saved();assert.equal(recs.length,2);const interrupted=recs.find(r=>r.profile_id==='learner2');assert.equal(interrupted.session_status,'interrupted');assert.equal(interrupted.questions_completed,1);
   await tap('parent');await tap('kid','learner2');await loc('#lv2').check();await tap('child');await loc('#go').tap();await enabled();assert.equal((await question()).expression_type,'numeral_to_group');for(const size of [{width:768,height:954},{width:1024,height:698}]){await page.setViewportSize(size);await fits();await capture(page,'arithmetic-pictures-'+size.width);}await loc('#stop').tap();await loc('#stop').tap();await loc('#done').waitFor();await loc('#done [data-act=who]').tap();await loc('#start .home').click();await page.getByRole('heading',{name:'My iPad',exact:true}).waitFor();
   console.log('PASS arithmetic UI, names, arithmetic/counting, session review, export/import, recovery, orientation and navigation');
