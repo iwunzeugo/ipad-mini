@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.2 — local Safari port. */
+/* Arithmetic Practice 18.1.3 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.2';
+    const GAME_VERSION = '18.1.3';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };
@@ -1218,7 +1218,7 @@ const Store = (() => {
     const TH = [['minObservations', 'Answers needed', 1, 100, 1], ['minSessions', 'Sessions needed', 1, 50, 1], ['unreliableBelow', 'Unreliable below (%)', 0, 100, 1], ['developingBelow', 'Developing below (%)', 0, 100, 1], ['effortfulAbove', 'Slow above (seconds)', .5, 30, .1], ['fluentAt', 'Quick at or under (seconds)', .3, 30, .1]];
     function settingsView() {
         const s = Store.settings, n = Store.sessions().size, of = k => [...Store.sessions().values()].filter(r => Core.profileOf(r) === k).length;
-        return `<div class="stackv"><section><h2>Learner profiles</h2><p class="mute">Display names are private to this browser. They do not change the learner identifiers or history.</p><div class="row">${names().map(([k, p]) => `<label class="f">${esc(KIDS[k].name)}<input id="name-${k}" data-ch="name" data-profile="${k}" maxlength="40" autocomplete="off" value="${esc(p.name)}"></label>`).join('')}</div></section><section><h2>Your records</h2><p id="stlong">${esc(Store.status().long)}</p>${Store.waiting && Store.phase === 'ready' ? '<button class="btn" data-act="sync">Try saving again</button>' : ''}
+        return `<div class="stackv"><p id="gversion"><b>Game version ${Core.GAME_VERSION}</b></p><section><h2>Learner profiles</h2><p class="mute">Display names are private to this browser. They do not change the learner identifiers or history.</p><div class="row">${names().map(([k, p]) => `<label class="f">${esc(KIDS[k].name)}<input id="name-${k}" data-ch="name" data-profile="${k}" maxlength="40" autocomplete="off" value="${esc(p.name)}"></label>`).join('')}</div></section><section><h2>Your records</h2><p id="stlong">${esc(Store.status().long)}</p>${Store.waiting && Store.phase === 'ready' ? '<button class="btn" data-act="sync">Try saving again</button>' : ''}
     <p class="mute">${plural(n, 'session')} stored: ${names().map(([k, p]) => `${of(k)} for ${esc(p.name)}`).join(', ')}. An occasional full export is your independent backup.</p>
     <div class="row"><button class="btn main" data-act="export-db">Export everything (JSON)</button><button class="btn" data-act="csv" data-v="sessions">Sessions CSV</button><button class="btn" data-act="csv" data-v="questions">Questions CSV</button><button class="btn" data-act="csv" data-v="attempts">Attempts CSV</button><button class="btn" data-act="import">Import or restore</button></div>
     <p class="small mute" style="margin-top:8px">The CSV tables join on session_id, and on sequence for questions and attempts. They cover both children, named in the profile_id column, and include excluded sessions, marked in the classification column.</p></section>
@@ -1227,7 +1227,7 @@ const Store = (() => {
     ${Core.LEVELS.filter(l => !l.policyLocked).map(l => { const p = Core.levelConfig(l.id, s).policy; return `<details><summary>Level ${l.number}, ${l.name}</summary><div class="pol"><span class="small mute"></span><span class="small mute">Lowest</span><span class="small mute">Highest</span><span class="small mute">Furthest away</span>${l.formats.map(f => `<span>${Core.FORMAT_NAMES[f]}</span>` + [['min', 0, 100], ['max', 1, 200], ['distance', 1, 20]].map(([k, a, b]) => `<input type="number" id="p-${l.id}-${f}-${k}" aria-label="${Core.FORMAT_NAMES[f]} ${k}" data-ch="pol" data-l="${l.id}" data-f="${f}" data-k="${k}" min="${a}" max="${b}" value="${p[f][k]}">`).join('')).join('')}</div></details>`; }).join('')}</section>
   <section><h2>See the dashboard filled in</h2><p class="mute">Shows Progress and History with simulated sessions. It never touches the real records.</p><button class="btn" data-act="demo">${ui.demo ? 'Leave demonstration' : 'Open demonstration'}</button></section>
   <section><h2>Delete everything</h2><p class="mute">Removes every stored session for both children. Settings stay.</p><button class="btn danger" data-act="clear" ${n ? '' : 'disabled'}>Delete all sessions…</button></section>
-  <p class="small mute">Game version ${Core.GAME_VERSION}, record schema ${Core.SCHEMA_VERSION}, curriculum version ${Core.CURRICULUM_VERSION}. No analytics, no advertising, and no answers sent to other services.</p></div>`;
+  <p class="small mute">Record schema ${Core.SCHEMA_VERSION}, curriculum version ${Core.CURRICULUM_VERSION}. No analytics, no advertising, and no answers sent to other services.</p></div>`;
     }
     /* ---------- Dialogs, export and import ---------- */
     const dlg = $('#dlg');
