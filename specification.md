@@ -77,8 +77,12 @@ Second application at `apps/arithmetic/`. Continuous addition practice with all 
 
 ## Safari-first runtime decision (2026-12-26)
 
-Ordinary Safari tabs are the primary supported runtime; bookmark the root launcher in Safari. Standalone Home Screen installation is optional legacy behavior, not a release acceptance requirement. During arithmetic rollout, Safari showed both apps and initial gameplay worked. The existing standalone launcher remained stale after return navigation and force closure. A newly installed shortcut using a query parameter showed both apps but could not retrieve the original saved probe record. The cause and storage isolation mechanism were not established. Do not delete existing installations as an update procedure. No custom standalone update mechanism is planned. Safari persistence and actual browser viewport dimensions still require validation; previous standalone measurements remain historical evidence. Full arithmetic validation and CI results remain pending.
+Ordinary Safari tabs are the primary supported runtime; bookmark the root launcher in Safari. Standalone Home Screen installation is optional legacy behavior, not a release acceptance requirement. During arithmetic rollout, Safari showed both apps and initial gameplay worked. The existing standalone launcher remained stale after return navigation and force closure. A newly installed shortcut using a query parameter showed both apps but could not retrieve the original saved probe record. The cause and storage isolation mechanism were not established. Do not delete existing installations as an update procedure. No custom standalone update mechanism is planned. Safari persistence and actual browser viewport dimensions were subsequently validated as described below; previous standalone measurements remain historical evidence. Full arithmetic validation and CI results remain pending.
 
 ### Safari viewport measurements
 
-Physical device, ordinary Safari with address bar expanded: portrait CSS viewport 768 × 954; landscape 1024 × 698. Reported CSS screen remains 768 × 1024 in both orientations. These are the primary virtual lab dimensions, replacing the earlier standalone baseline. Collapsed address bar dimensions and Safari persistence remain unverified.
+Physical device, ordinary Safari with address bar expanded: portrait CSS viewport 768 × 954; landscape 1024 × 698. Reported CSS screen remains 768 × 1024 in both orientations. These are the primary virtual lab dimensions, replacing the earlier standalone baseline. Collapsed address bar dimensions remain unverified.
+
+### Safari persistence validation
+
+User saved a diagnostic probe record in ordinary Safari and confirmed it remained accessible after force-closing and reopening Safari. This verifies persistence across the tested browser restart, not indefinite retention, storage eviction resistance, or transfer between installations.
