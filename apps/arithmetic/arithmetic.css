@@ -86,6 +86,7 @@ nav.tabs button::after{content:attr(data-label);display:block;height:0;overflow:
 /* These controls respond at once; Safari's grey tap flash would linger over the changed screen. */
 nav.tabs button,.kids button{-webkit-tap-highlight-color:transparent}
 @media(max-width:420px){nav.tabs button{padding:0 9px}}
+@media(max-width:360px){nav.tabs button{padding:0 3px}}
 #parent h2{font:600 22px/1.2 var(--round);margin:0 0 4px}#parent h3{font:600 18px/1.25 var(--round);margin:0 0 4px}
 #parent p{margin:0 0 10px;max-width:68ch}.mute{color:var(--mute)}.small{font-size:14px}
 .btn{border:1px solid var(--line);background:var(--bg);min-height:44px;padding:8px 16px;border-radius:12px}
