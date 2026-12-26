@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.3 — local Safari port. */
+/* Arithmetic Practice 18.1.4 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.3';
+    const GAME_VERSION = '18.1.4';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };
@@ -766,6 +766,7 @@ const Store = (() => {
     }
     function layout(id, config) {
         const L = Core.level(id), card = $('#card');
+        $('#eq').style.minWidth = '';
         if (L.counting) {
             card.className = 'count';
             return;
@@ -773,6 +774,9 @@ const Store = (() => {
         const two = L.max > 5 && id !== 'L4', m = config.formats.includes('missing_operand');
         $('#play').dataset.w = [L.digits, two ? 2 : 1].join();
         card.style.setProperty('--u', (L.digits * .62 + (two ? 1.24 : .62) + 1.6 + (m ? 1.3 : 0)).toFixed(2));
+        // A missing-number question is the widest kind. Keep its width for the others, so the answers do not move.
+        if (m && config.formats.length > 1)
+            $('#eq').style.minWidth = '4.65em';
     }
     /* Counting pictures. Each object is centered on 0,0 and about 22 units across. */
     const ART = {
@@ -788,7 +792,7 @@ const Store = (() => {
         if (!o || !S)
             return;
         const now = performance.now(), t = ev.timeStamp > 0 && ev.timeStamp <= now && now - ev.timeStamp < 1000 ? ev.timeStamp : now;
-        if (S.touch(Number(o.dataset.i), t)) {
+        if (S.touch(Number(o.getAttribute('data-i')), t)) {
             o.classList.add('lit');
             Store.draft(S.record);
         }
@@ -1473,6 +1477,8 @@ const Store = (() => {
         checkImport();
     } });
     addEventListener('pagehide', saveNotes);
+    // Older iOS Safari shows :active (the pressed look) only when the page listens for touches.
+    document.addEventListener('touchstart', () => { }, { passive: true });
     /* ---------- Start up ---------- */
     const left = Store.readDraft();
     if ((_a = left === null || left === void 0 ? void 0 : left.questions) === null || _a === void 0 ? void 0 : _a.length) {

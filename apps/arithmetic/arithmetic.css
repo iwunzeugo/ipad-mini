@@ -65,8 +65,9 @@ button{cursor:pointer}
 @media (max-height:460px){#play .in{--g:12px;grid-gap:4px;padding-bottom:8px}#card{padding-top:10px;padding-bottom:10px}#ans button{font-size:44px}}
 #done{display:grid;place-content:center;justify-items:center;text-align:center;grid-gap:14px;padding:24px}
 #done .stars{display:flex;align-items:flex-end;grid-gap:16px}
-#done .stars svg{width:23vmin;animation:pop .7s cubic-bezier(.3,1.7,.5,1) both,sway 2.6s ease-in-out 1s infinite alternate}
-#done .stars svg:nth-child(2){width:30vmin;animation-delay:.18s,1.2s}#done .stars svg:nth-child(3){animation-delay:.36s,1.4s}
+#done h2:focus,#dlg:focus{outline:none}
+#done .stars svg{width:23vmin;height:23vmin;animation:pop .7s cubic-bezier(.3,1.7,.5,1) both,sway 2.6s ease-in-out 1s infinite alternate}
+#done .stars svg:nth-child(2){width:30vmin;height:30vmin;animation-delay:.18s,1.2s}#done .stars svg:nth-child(3){animation-delay:.36s,1.4s}
 @keyframes pop{from{transform:scale(0) rotate(-50deg)}}@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 #done h2{font-size:9vmin;line-height:1.05;margin:16px 0 0;font-weight:600}
 #done p{font-size:5vmin;font-weight:500;margin:0}
@@ -129,8 +130,9 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th{t
 tr.out td{color:var(--mute)}
 @media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0 3px 9em}.stack td::before{content:attr(data-l);float:left;width:8.5em;margin-left:-9em;color:var(--mute)}.stack td:empty{display:none}}
 #dlg{border:0;border-radius:20px;background:var(--bg);color:var(--ink);padding:22px;width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow:auto}
-#dlg h2{font:600 22px/1.2 var(--round);margin:0 0 8px}#dlg textarea{font:14px/1.4 ui-monospace,Menlo,monospace;height:220px}
+#dlg h2{font:600 22px/1.2 var(--round);margin:0 0 8px}#dlg textarea{font:16px/1.4 ui-monospace,Menlo,monospace;height:220px}
 .pol{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));grid-gap:8px;align-items:center;max-width:560px}.pol input{width:100%}
+details summary::-webkit-details-marker{display:none}
 details summary::before{content:'+';width:1.2em;color:var(--blue)}details[open] summary::before{content:'−'}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
 
@@ -146,7 +148,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 #card.pics{--w:var(--picture-width,300px)}#ans.pics button{height:var(--picture-height,150px)}
 #done .stars>*+*{margin-left:16px}.phead>*{margin:2px 8px 2px 0}.kids>*+*,nav.tabs>*+*{margin-left:8px}
 .row>*,.seg>label,.note>*,.chips>*,.legend>li{margin:4px 8px 4px 0}.seg label input{margin-right:8px}.legend i{margin-right:6px}
-.home-parent{display:inline-flex;align-items:center;text-decoration:none}.link{min-height:44px}
+.home-parent{display:inline-flex;align-items:center;text-decoration:none}.link{min-height:44px;min-width:44px}
 #dlg-backdrop{position:fixed;top:0;right:0;bottom:0;left:0;z-index:100;background:rgba(21,20,43,.6);display:flex;align-items:center;justify-content:center;padding:12px}
 #dlg{max-width:680px;max-height:calc(var(--viewport-height,100vh) - 24px);-webkit-overflow-scrolling:touch;overflow:auto}
 @media (min-aspect-ratio:1/1){#start .hello{padding:94px 10px 12px 4vw;grid-gap:18px}#start h1{font-size:56px}.who{grid-gap:18px}.who button,#go{font-size:36px;padding:18px 36px}}
