@@ -1,0 +1,15 @@
+.arithmetic { height: 100vh; display: flex; flex-direction: column; }
+.game-header { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; }
+.game-header h1 { font-size: 20px; letter-spacing: 0; }
+.back-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 600; }
+.game { flex: 1; min-height: 0; display: flex; align-items: center; width: 100%; max-width: 1100px; margin: auto; padding: 16px 32px; }
+.problem { flex: 3; min-width: 0; text-align: center; }
+.problem > p { font-size: 24px; }
+#equation { font-size: 8vw; font-weight: 700; white-space: nowrap; line-height: 1.5; }
+#feedback { height: 40px; font-weight: 600; }
+.answers { flex: 2; min-width: 0; margin-left: 24px; display: flex; flex-direction: column; }
+.answer { height: 18vh; max-height: 180px; margin: 8px 0; background: white; border: 2px solid #b9c9da; border-radius: 18px; font-size: 64px; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.answer.correct { background: #d9f3df; border-color: #23834a; color: #145b31; }
+.answer.incorrect { background: #fff0db; border-color: #b66a22; color: #87470d; }
+.answer:disabled { opacity: 1; }
+@media (max-width: 480px) { .game { padding: 12px; } .answers { margin-left: 12px; } .answer { font-size: 40px; } .problem > p { font-size: 16px; } .game-header { padding: 8px 12px; } .game-header h1 { font-size: 16px; } }
