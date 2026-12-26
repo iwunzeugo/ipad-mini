@@ -674,7 +674,8 @@ const Store = (() => {
 /* ============================================================================
    APP: child screens, then the parent dashboard.
    ========================================================================== */
-{
+// Keep this a function, not a bare block: in iOS 12 Safari, functions declared in a top-level block cannot see its variables.
+(function () {
     const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
     const esc = v => String(v !== null && v !== void 0 ? v : '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const { pct, sec } = Core, KIDS = Core.PROFILES;
@@ -1490,4 +1491,4 @@ const Store = (() => {
         Store.draft(null);
     show('start');
     Store.connect();
-}
+}());

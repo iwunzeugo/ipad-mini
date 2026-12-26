@@ -3,6 +3,8 @@
    This is still a modern engine, so passing here is not verification on the iPad.
    All names and records are synthetic. */
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const PORTRAIT = { width: 768, height: 954 }, LANDSCAPE = { width: 1024, height: 698 };
 const KEY = 'ipad-mini:v2:arithmetic:';
@@ -30,6 +32,10 @@ const oldCss = css => css.replace(/\{([^{}]*)\}/g, (all, body) => /display:(inli
 
 module.exports = async function full(browser, base, C, capture, only) {
   const errors = [];
+  // In iOS 12 Safari, functions declared in a bare top-level block cannot see the block's own variables, and the
+  // game stops before it draws the learner buttons. Newer engines run such code, so check the source itself.
+  for (const file of ['apps/arithmetic/arithmetic.js', 'apps/diagnostics/diagnostics.js', 'shared/js/platform.js', 'shared/js/storage.js'])
+    assert(!/^\{/m.test(fs.readFileSync(path.join(__dirname, '..', file), 'utf8')), file + ' has a bare top-level block');
   async function open(options) {
     const context = await browser.newContext({ viewport: PORTRAIT, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     await context.addInitScript(removeNewerFeatures);
@@ -441,7 +447,18 @@ module.exports = async function full(browser, base, C, capture, only) {
     await h.close();
   }
 
+  /* A script that fails at start-up leaves a message, not an empty screen. */
+  async function failedStart() {
+    const context = await browser.newContext({ viewport: PORTRAIT });
+    const page = await context.newPage();
+    await page.route(/arithmetic\.js/, route => route.fulfill({ contentType: 'text/javascript', body: 'syntheticMissingName();' }));
+    await page.goto(base + 'apps/arithmetic/');
+    assert.match(await page.locator('#who').innerText(), /could not start/);
+    await context.close();
+  }
+
   const jobs = {
+    'failed start': failedStart,
     'counting levels': () => levels(C.LEVELS.filter(l => l.counting).map(l => l.id)),
     'arithmetic levels': () => levels(C.LEVELS.filter(l => !l.counting).map(l => l.id)),
     'counting by touch': countingByTouch,

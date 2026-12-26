@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <title>Arithmetic Practice</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+// If the game cannot start, say so instead of leaving an empty screen.
+window.addEventListener('error', function (event) {
+  var who = document.getElementById('who');
+  if (who && !who.children.length) {
+    who.textContent = 'The game could not start. Please reload the page. ' + (event.message || '');
+  }
+}, true);
+</script>
 <link rel="stylesheet" href="arithmetic.css?v=18.1.4">
 <script defer src="../../shared/js/platform.js?v=0.1.3"></script>
 <script defer src="../../shared/js/storage.js?v=0.1.3"></script>
