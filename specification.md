@@ -60,3 +60,8 @@ GitHub Actions runs automated smoke tests using pinned Playwright WebKit on Ubun
 ## Physical-device validation and debugging
 
 Default to guided interactive testing on the target iPad, with observations reported conversationally. Use the virtual lab to investigate and regression-test corrections. Escalate to manual JSON diagnostic export when exact measurements or recorded results are needed; share reports privately, never in the public repository. Defer automated remote reporting until repeated manual transfers demonstrate a meaningful need. No remote reporting infrastructure is required for the initial platform.
+
+
+## Initial physical-device findings (2026-12-26)
+
+On platform v0.1.2, the target device reports iOS 12.5.8, Safari 12.1.2, AppleWebKit 605.1.15, standalone portrait viewport 768 × 1004, CSS screen 768 × 1024, DPR 2. User observations confirm launcher and diagnostics navigation, standalone display, automated checks completing, audible audio and registered taps. A photograph confirms persistence of a saved record from an earlier page instance following user-reported closure and reopening. Visible capability probes report support for block scope/const, arrow and async functions, promises, Fetch, XMLHttpRequest, touch events, animation frames, Web Audio, HTML audio, flexbox, localStorage and sessionStorage. Optional chaining and nullish coalescing are unsupported; avoid both in deployed scripts. A new root-URL Home Screen installation displays v0.1.2; an earlier shortcut created from Diagnostics displayed v0.1.1. Existing-installation update behavior remains unresolved. Restart persistence, landscape viewport, network recovery, export and detailed automated measurements remain unverified. Keep original photos and reports private.
