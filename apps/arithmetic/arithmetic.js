@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.1 — local Safari port. */
+/* Arithmetic Practice 18.1.2 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.1';
+    const GAME_VERSION = '18.1.2';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };
@@ -941,7 +941,13 @@ const Store = (() => {
         status();
         $('.kids').innerHTML = names().map(([k, p]) => `<button data-act="kid" data-v="${k}" aria-pressed="${k === ui.child}">${esc(p.name)}</button>`).join('');
         $('.kids').hidden = ui.tab === 'settings';
-        $('nav.tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-act="tab" data-v="${k}" ${ui.tab === k ? 'aria-current="page"' : ''}>${v}</button>`).join('');
+        // Keep the same tab buttons between renders, so a tapped tab never moves or gets replaced under the finger.
+        if (!$('nav.tabs').children.length)
+            $('nav.tabs').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-act="tab" data-v="${k}" data-label="${v}">${v}</button>`).join('');
+        $$('nav.tabs button').forEach(b => { if (b.getAttribute('data-v') === ui.tab)
+            b.setAttribute('aria-current', 'page');
+        else
+            b.removeAttribute('aria-current'); });
         const active = (_a = document.activeElement) === null || _a === void 0 ? void 0 : _a.id;
         $('#view').innerHTML = (ui.demo ? '<div class="note warn"><b>Demonstration data.</b> <span>Simulated answers, not real ones. Nothing here is saved or exported.</span><button class="btn" data-act="demo">Leave demonstration</button></div>' : '')
             + (ui.tab === 'history' && ui.open ? sessionView() : { practice: practiceView, progress: progressView, history: historyView, settings: settingsView }[ui.tab]());
