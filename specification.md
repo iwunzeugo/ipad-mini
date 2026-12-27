@@ -100,3 +100,7 @@ Heatmap and mix-up shading uses `rgba()` over the page background, because iOS 1
 
 ### Touch focus styling (18.1.6)
 Track touch/mouse versus keyboard input using classic event listeners. Suppress focus outlines on buttons and links after pointer interaction, retain keyboard focus styling and explicit heatmap selection outlines. Physical validation pending.
+
+## v0.1.4 maintenance release
+
+Marked same-origin launcher/app links request fresh HTML using a per-navigation `_nav` timestamp. Preserve query parameters, relative destinations, storage origin, and ordinary modified-click behavior. Versioned shared script assets bootstrap the change; previously cached HTML may require a one-time refresh. This does not implement standalone update machinery or guarantee freshness of an upstream deployment. Physical validation pending.
