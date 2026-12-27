@@ -154,3 +154,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 @media (min-aspect-ratio:1/1){#start .hello{padding:94px 10px 12px 4vw;grid-gap:18px}#start h1{font-size:56px}.who{grid-gap:18px}.who button,#go{font-size:36px;padding:18px 36px}}
 @media(max-width:640px){#start h1{font-size:42px}.who button,#go{font-size:32px;padding:18px 30px}#parent{padding-left:12px;padding-right:12px}}
 @media(max-height:500px){#start .hello{padding-top:70px;grid-gap:10px}#start h1{font-size:34px}.who{grid-gap:10px}.who button,#go{font-size:26px;padding:12px 24px}}
+
+/* Touch and mouse activation retain focus without a persistent outline. */
+.pointer-input button:focus,.pointer-input a:focus{outline:none}
+.pointer-input .heat button[aria-pressed=true]:focus{outline:3px solid var(--ink);outline-offset:1px}
