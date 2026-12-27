@@ -25,14 +25,17 @@ Use an iPad Mini 2 running iOS 12.5.x. Record the iOS version from **Settings �
 
 Physical-device compatibility remains open until these checks have been performed on the target iPad.
 
-## Arithmetic Practice 18.1.3 (ordinary Safari)
+## Arithmetic Practice 18.1.4 (ordinary Safari)
 
-- [ ] Open Parent → Settings and confirm the game version at the top matches this heading.
-- [ ] Open from the launcher; verify two generic learners and My iPad navigation. Set local names in Parent → Settings, return to start and confirm the labels.
-- [ ] Test foundational addition in portrait and landscape with expanded address bar; check stable equation placement, three fully visible answer targets, incorrect retry and correct feedback.
-- [ ] Test counting in both directions: touch objects and verify highlights/optional speech; match a numeral to pictures. Rotate during a session.
-- [ ] Finish early with two taps, then run a short software test to natural completion. Check progress bar, celebration and parent history, attempts and review notes; confirm excluded tests do not count in progress.
-- [ ] Force-close Safari during practice and reopen; confirm interrupted record recovery, completed history and settings. Check both learner histories independently.
-- [ ] Inspect Progress, heatmaps, charts, demo isolation, JSON/CSV text selection, JSON import and duplicate handling. Keep actual records private. Confirm return to My iPad.
-- [ ] In Parent → Settings, open the demonstration. Choose First-attempt accuracy, Median correct time, then Number of answers, and confirm the heatmap squares show lighter and darker blue. Choose the second learner and confirm wrong answers in the Mix-ups tables have red shading.
-- [ ] In Parent, tap Practice, Progress, History and Settings in turn, in both orientations. Confirm the tab labels stay still and no grey or doubled text lingers.
+This list holds only what needs the real iPad. The automated tests cover scoring, timing, records, recovery after a reload, history, progress, import, export and layout in both orientations. They run in a modern engine, so passing them is not verification on the iPad. Do these checks in one sitting, and keep the results private.
+
+1. [ ] **Version.** Open Arithmetic Practice from My iPad. In Parent → Settings, confirm the game version at the top matches this heading.
+2. [ ] **Look.** On the start screen, a practice question and the celebration, check that nothing is cut off, overlapping or missing. Turn the iPad sideways and check again.
+3. [ ] **Tap feel.** Play a one-minute addition session at a normal pace. Answers should look pressed when tapped, and no tap should be missed, doubled or slow.
+4. [ ] **Counting.** Play a counting session as the second learner. Touch each picture and check that it lights up at once. With the volume up, check that the number is spoken after a right answer.
+5. [ ] **Turning mid-question.** Turn the iPad during a question. The same question should stay, with all three answers visible.
+6. [ ] **Force-close.** During practice, close Safari from the app switcher and reopen the game. The unfinished session should be in Parent → History, marked cut off, with earlier sessions still there.
+7. [ ] **Parent tabs.** Tap Practice, Progress, History and Settings. The tab names should stay still, with no grey flash.
+8. [ ] **Colours and charts.** In Settings, open the demonstration. Under Show, each choice should give coloured squares. Tap a chart to see its label. For the second learner, wrong answers under Mix-ups should be pink or red. Then leave the demonstration.
+9. [ ] **Keyboard.** Type a note on a session, and check that the page does not jump or zoom in a way that hides the box.
+10. [ ] **Backup.** In Settings, export everything, select all and copy it. Open Import or restore, paste it and check it. It should say the sessions are already here.

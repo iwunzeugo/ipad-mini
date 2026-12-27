@@ -1,6 +1,6 @@
 # iPad Mini Application Platform
 
-A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.3 includes the **My iPad** launcher and **Device Diagnostics**. Arithmetic Practice 18.1.3 provides eleven counting and arithmetic levels, private local learner profiles, timed practice and a parent dashboard. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
+A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.3 includes the **My iPad** launcher and **Device Diagnostics**. Arithmetic Practice 18.1.4 provides eleven counting and arithmetic levels, private local learner profiles, timed practice and a parent dashboard. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
 
 ## Develop locally
 
@@ -44,3 +44,5 @@ Use ordinary Safari tabs and bookmark the root launcher. Standalone Home Screen 
 ## Arithmetic Practice
 
 Open Arithmetic Practice from My iPad. In Parent → Settings, configure two local learner display names; the stable identifiers are `learner1` and `learner2`. Each learner has independent level, duration and history. Parent Practice selects a level and official or software-test classification; Progress and History provide analysis and review; Settings exports JSON and three CSV tables, restores backups and configures thresholds and distractors. Data and names stay in this browser. Export periodically and keep backups private. Before importing older named-profile records, set matching display names locally; unknown profile IDs are rejected rather than assigned silently. Pre-profile schema 2.0 records map to learner1. There is no cloud synchronization.
+
+The browser smoke test in GitHub Actions runs `tests/arithmetic-smoke.cjs` and `tests/arithmetic-full.cjs` in WebKit. The full checks remove browser features newer than iOS 12 and flexbox gap, then play every level in both orientations and exercise recovery, history, progress, backup and storage failures. This is an approximation, and the physical checklist remains the compatibility evidence.
