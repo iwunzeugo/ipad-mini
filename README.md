@@ -1,6 +1,6 @@
 # iPad Mini Application Platform
 
-A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.3 includes the **My iPad** launcher and **Device Diagnostics**. Arithmetic Practice 18.1.6 provides eleven counting and arithmetic levels, private local learner profiles, timed practice and a parent dashboard. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
+A small collection of static, touch-first web apps for an iPad Mini 2 running Safari on iOS 12.5.x. Version 0.1.4 includes the **My iPad** launcher and **Device Diagnostics**. Arithmetic Practice 18.1.6 provides eleven counting and arithmetic levels, private local learner profiles, timed practice and a parent dashboard. See the [platform specification](specification.md) and [development instructions](AGENTS.md).
 
 ## Develop locally
 
@@ -12,7 +12,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open `http://127.0.0.1:8000/` for the launcher or `http://127.0.0.1:8000/apps/diagnostics/` for Diagnostics. Serve from a parent directory containing the checkout as `ipad-mini/` to exercise the GitHub Pages subpath locally. Make changes directly to the HTML, CSS and JavaScript, then reload the page.
 
-To add an application, create `apps/<app-name>/index.html` with app-specific assets alongside it. Add a launcher tile in the root `index.html`, use relative paths to any shared assets and include a **My iPad** link back to `../../`. Mark links between the launcher and app with `data-app-navigation` and load `shared/js/platform.js` to use standalone navigation on iOS.
+To add an application, create `apps/<app-name>/index.html` with app-specific assets alongside it. Add a launcher tile in the root `index.html`, use relative paths to any shared assets and include a **My iPad** link back to `../../`. Mark links between the launcher and app with `data-app-navigation` and load `shared/js/platform.js` to request fresh HTML on same-origin navigation in Safari and standalone mode. The navigation query does not change the storage origin. Existing cached pages may need a one-time refresh or versioned launcher URL to bootstrap this change.
 
 ## Publish with GitHub Pages
 
