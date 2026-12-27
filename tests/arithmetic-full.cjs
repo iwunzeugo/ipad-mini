@@ -445,6 +445,30 @@ module.exports = async function full(browser, base, C, capture, only) {
     await h.parent('settings');
     assert.match(await h.loc('#status').innerText(), /Storage problem/);
     await h.close();
+    // The space reading grows with the records, warns early, and clears again when space is freed.
+    h = await open();
+    await h.parent('settings');
+    assert.match(await h.loc('#space').innerText(), /^About [01]% of the space is used\.$/);
+    await seed(h, 'sessions', sample('learner1'));
+    await h.page.reload();
+    await h.parent('settings');
+    const [, share, left] = (await h.loc('#space').innerText()).match(/About (\d+)% .* roughly (\d+) more sessions/);
+    assert(share >= 5 && share <= 15 && left > 100 && left < 250, 'space reading ' + share + ' ' + left);
+    assert.match(await h.loc('#status').innerText(), /Saved on this device/);
+    await h.page.evaluate(() => localStorage.setItem('synthetic-filler', 'x'.repeat(1700000)));
+    await h.page.reload();
+    await h.parent('settings');
+    assert.match(await h.loc('#status').innerText(), /nearly full/);
+    assert.match(await h.loc('#stlong').innerText(), /Export everything now/);
+    const box = await h.loc('#status').boundingBox();
+    assert(box.x >= 0 && box.x + box.width <= PORTRAIT.width, 'the warning fits');
+    assert.equal((await h.saved()).length, 16, 'the warning changes no records');
+    await capture(h.page, 'full-nearly-full');
+    await h.page.evaluate(() => localStorage.removeItem('synthetic-filler'));
+    await h.page.reload();
+    await h.parent('settings');
+    assert.match(await h.loc('#status').innerText(), /Saved on this device/);
+    await h.close();
   }
 
   /* A script that fails at start-up leaves a message, not an empty screen. */

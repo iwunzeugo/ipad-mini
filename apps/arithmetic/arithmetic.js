@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.4 — local Safari port. */
+/* Arithmetic Practice 18.1.5 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.4';
+    const GAME_VERSION = '18.1.5';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };
@@ -635,9 +635,25 @@ const Store = (() => {
     const storage = PlatformStorage.create('localStorage', 'arithmetic', 2);
     const listeners = new Set();
     let localOk = true;
+    /* Safari allows about 5 MB for the whole site and counts two bytes per character. There is no way to ask for the real limit. */
+    const SPACE = 2500000, NEARLY_FULL = 70;
+    let percent = null;
+    const measure = () => { try {
+        let n = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            n += k.length + localStorage.getItem(k).length;
+        }
+        return Math.min(100, Math.ceil(n / SPACE * 100));
+    }
+    catch (_a) {
+        return 0;
+    } };
+    const used = () => percent === null ? (percent = measure()) : percent;
     const read = k => { const r = storage.read(k); if (!r.ok)
         localOk = false; return r.ok ? r.value : null; };
-    const write = (k, v) => { const r = v === null ? storage.remove(k) : storage.write(k, v); if (!r.ok)
+    const write = (k, v) => { if (k !== 'draft')
+        percent = null; const r = v === null ? storage.remove(k) : storage.write(k, v); if (!r.ok)
         localOk = false; return r.ok; };
     const plain = v => JSON.parse(JSON.stringify(v));
     const merge = s => {
@@ -668,7 +684,11 @@ const Store = (() => {
         set(change) { settings = merge({ ...settings, ...change }); write('settings', settings); emit(); },
         setProfile(id, change) { this.set({ profiles: { ...settings.profiles, [id]: { ...settings.profiles[id], ...change } } }); },
         draft: rec => write('draft', rec), readDraft: () => read('draft'),
-        status() { return localOk ? { ok: true, short: 'Saved on this device', long: 'Records and settings are kept in this browser only. Clearing Safari website data can erase them. Export regularly.' } : { ok: false, short: 'Storage problem — export now', long: 'Browser storage could not be read or written. New records may exist only while this page is open. Export before closing.' }; }
+        used,
+        /* Roughly how many more sessions fit, judged by the size of the ones already saved. */
+        room() { const list = [...records.values()].slice(-20); if (!list.length)
+            return null; return Math.max(0, Math.floor(SPACE * (100 - used()) / 100 / (JSON.stringify(list).length / list.length))); },
+        status() { return localOk && used() >= NEARLY_FULL ? { ok: false, short: 'Storage nearly full — export now', long: 'Safari’s space for this site is nearly full, and new sessions will not be saved once it runs out. Export everything now and keep the file somewhere safe.' } : localOk ? { ok: true, short: 'Saved on this device', long: 'Records and settings are kept in this browser only. Clearing Safari website data can erase them. Export regularly.' } : { ok: false, short: 'Storage problem — export now', long: 'Browser storage could not be read or written. New records may exist only while this page is open. Export before closing.' }; }
     };
 })();
 /* ============================================================================
@@ -1224,6 +1244,7 @@ const Store = (() => {
     function settingsView() {
         const s = Store.settings, n = Store.sessions().size, of = k => [...Store.sessions().values()].filter(r => Core.profileOf(r) === k).length;
         return `<div class="stackv"><p id="gversion"><b>Game version ${Core.GAME_VERSION}</b></p><section><h2>Learner profiles</h2><p class="mute">Display names are private to this browser. They do not change the learner identifiers or history.</p><div class="row">${names().map(([k, p]) => `<label class="f">${esc(KIDS[k].name)}<input id="name-${k}" data-ch="name" data-profile="${k}" maxlength="40" autocomplete="off" value="${esc(p.name)}"></label>`).join('')}</div></section><section><h2>Your records</h2><p id="stlong">${esc(Store.status().long)}</p>${Store.waiting && Store.phase === 'ready' ? '<button class="btn" data-act="sync">Try saving again</button>' : ''}
+    <p id="space">About ${Store.used()}% of the space is used.${Store.room() === null ? '' : ` There is room for roughly ${plural(Store.room(), 'more session')}.`}</p>
     <p class="mute">${plural(n, 'session')} stored: ${names().map(([k, p]) => `${of(k)} for ${esc(p.name)}`).join(', ')}. An occasional full export is your independent backup.</p>
     <div class="row"><button class="btn main" data-act="export-db">Export everything (JSON)</button><button class="btn" data-act="csv" data-v="sessions">Sessions CSV</button><button class="btn" data-act="csv" data-v="questions">Questions CSV</button><button class="btn" data-act="csv" data-v="attempts">Attempts CSV</button><button class="btn" data-act="import">Import or restore</button></div>
     <p class="small mute" style="margin-top:8px">The CSV tables join on session_id, and on sequence for questions and attempts. They cover both children, named in the profile_id column, and include excluded sessions, marked in the classification column.</p></section>

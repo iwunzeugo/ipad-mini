@@ -25,7 +25,7 @@ Use an iPad Mini 2 running iOS 12.5.x. Record the iOS version from **Settings â†
 
 Physical-device compatibility remains open until these checks have been performed on the target iPad.
 
-## Arithmetic Practice 18.1.4 (ordinary Safari)
+## Arithmetic Practice 18.1.5 (ordinary Safari)
 
 This list holds only what needs the real iPad. The automated tests cover scoring, timing, records, recovery after a reload, history, progress, import, export and layout in both orientations. They run in a modern engine, so passing them is not verification on the iPad. Do these checks in one sitting, and keep the results private.
 
