@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.5 — local Safari port. */
+/* Arithmetic Practice 18.1.6 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.5';
+    const GAME_VERSION = '18.1.6';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };

@@ -481,7 +481,22 @@ module.exports = async function full(browser, base, C, capture, only) {
     await context.close();
   }
 
+  async function touchFocus() {
+    const h = await open();
+    try {
+      await h.loc('#who button').first().tap();
+      const go = h.loc('#go');
+      await go.waitFor();
+      assert.equal(await go.evaluate(el => getComputedStyle(el).outlineStyle), 'none');
+      await h.page.keyboard.press('Tab');
+      assert.equal(await h.page.evaluate(() => document.documentElement.classList.contains('pointer-input')), false);
+      await go.focus();
+      assert.equal(await go.evaluate(el => getComputedStyle(el).outlineStyle), 'solid');
+    } finally { await h.close(); }
+  }
+
   const jobs = {
+    'touch focus': touchFocus,
     'failed start': failedStart,
     'counting levels': () => levels(C.LEVELS.filter(l => l.counting).map(l => l.id)),
     'arithmetic levels': () => levels(C.LEVELS.filter(l => !l.counting).map(l => l.id)),

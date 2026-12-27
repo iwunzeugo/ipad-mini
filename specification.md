@@ -97,3 +97,6 @@ Compatibility adaptations: classic ES2018 scripts; unsupported operators lowered
 
 ### Parent dashboard shading (18.1.1)
 Heatmap and mix-up shading uses `rgba()` over the page background, because iOS 12 Safari has no CSS `color-mix()`. `--blue-rgb` and `--h1-rgb` must match `--blue` and `--h1` in both colour schemes. The smoke test rejects `color-mix()` in application files and checks the computed shading. Physical validation is pending.
+
+### Touch focus styling (18.1.6)
+Track touch/mouse versus keyboard input using classic event listeners. Suppress focus outlines on buttons and links after pointer interaction, retain keyboard focus styling and explicit heatmap selection outlines. Physical validation pending.
