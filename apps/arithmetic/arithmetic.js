@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.6 — local Safari port. */
+/* Arithmetic Practice 18.1.7 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.6';
+    const GAME_VERSION = '18.1.7';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };
@@ -668,6 +668,19 @@ const Store = (() => {
     let settings = merge(read('settings'));
     const emit = () => listeners.forEach(f => f());
     const save = () => write('sessions', [...records.values()]);
+    /* Change many records with one save, because each save rewrites every session. If it fails, everything goes back as it was. */
+    const saveTogether = change => {
+        const before = [...records], wasOk = localOk;
+        change();
+        if (save()) {
+            emit();
+            return true;
+        }
+        records.clear();
+        before.forEach(([id, r]) => records.set(id, r));
+        localOk = wasOk;
+        return false;
+    };
     const probe = write('probe', 1);
     if (probe)
         write('probe', null);
@@ -681,6 +694,8 @@ const Store = (() => {
                 records.set(id, old);
             throw Error('Storage could not be updated.');
         } emit(); },
+        addAll(list) { return !list.length || saveTogether(() => list.forEach(r => records.set(r.session_id, plain(r)))); },
+        removeAll() { return saveTogether(() => records.clear()); },
         set(change) { settings = merge({ ...settings, ...change }); write('settings', settings); emit(); },
         setProfile(id, change) { this.set({ profiles: { ...settings.profiles, [id]: { ...settings.profiles[id], ...change } } }); },
         draft: rec => write('draft', rec), readDraft: () => read('draft'),
@@ -1329,7 +1344,7 @@ const Store = (() => {
     <li>${plural(plan.conflicts.length, 'conflict')}${plan.conflicts.length ? ': same ID, different answers. The stored version is kept. ' + plan.conflicts.map(c => esc(c.id)).join(', ') : ''}</li><li>${plan.invalid.length} rejected as invalid</li></ul>
     ${plan.invalid.length ? `<details open><summary>What was wrong</summary>${plan.invalid.slice(0, 30).map(i => `<p class="small"><b>${esc(i.id)}</b>: ${i.errors.slice(0, 6).map(esc).join(' ')}${i.errors.length > 6 ? ` And ${i.errors.length - 6} more.` : ''}</p>`).join('')}</details>` : ''}
     ${plan.settings && typeof plan.settings === 'object' ? '<label class="row"><input type="checkbox" id="inset">Also replace my settings with the ones in this file</label>' : ''}
-    <button class="btn main" data-act="do-import" style="margin-top:10px">${plan.fresh.length ? 'Add ' + plural(plan.fresh.length, 'session') : 'Finish'}</button>`;
+    <button class="btn main" data-act="do-import" style="margin-top:10px">${plan.fresh.length ? 'Add ' + plural(plan.fresh.length, 'session') : 'Finish'}</button><p id="inmsg" role="alert" style="color:var(--bad)"></p>`;
     }
     /* Imported settings are checked field by field, so a damaged file cannot break the app. */
     function cleanSettings(x) {
@@ -1401,7 +1416,10 @@ const Store = (() => {
         'copy-out'() { Platform.selectText($('#outtext')); $('#outmsg').textContent = 'Text selected. Use Safari’s Copy command.'; },
         close() { dlg.close(); }, import: importDlg, check: checkImport, sync() { Store.sync(); }, cross() { ui.cross = true; render(); },
         'do-import'() { var _a; if (!plan)
-            return; plan.fresh.forEach(r => Store.put(r)); if ((_a = $('#inset')) === null || _a === void 0 ? void 0 : _a.checked)
+            return; if (!Store.addAll(plan.fresh)) {
+            $('#inmsg').textContent = 'These sessions could not be saved, so nothing was added. There may not be enough space. Your stored sessions have not changed.';
+            return;
+        } if ((_a = $('#inset')) === null || _a === void 0 ? void 0 : _a.checked)
             Store.set(cleanSettings(plan.settings)); dlg.close(); ui.tab = 'history'; ui.open = null; render(); },
         del() { confirmDlg('Delete this session?', 'Its questions and answers are removed for good. To keep it but not count it, change what it’s recorded as.', 'del-yes', 'Delete session'); },
         async 'del-yes'(v, b) { b.disabled = true; try {
@@ -1414,19 +1432,13 @@ const Store = (() => {
             $('#outmsg').textContent = e.message || 'It could not be deleted.';
         } },
         clear() { confirmDlg('Delete all sessions?', `This removes ${plural(Store.sessions().size, 'session')}, both learners’, for good. Export everything first if you may want them back.`, 'clear-yes', 'Delete all', 'DELETE'); },
-        async 'clear-yes'(v, b) {
+        'clear-yes'() {
             if ($('#word').value.trim().toUpperCase() !== 'DELETE')
                 return $('#outmsg').textContent = 'Type DELETE in the box first.';
-            b.disabled = true;
-            try {
-                for (const id of [...Store.sessions().keys()])
-                    await Store.remove(id);
+            if (Store.removeAll())
                 dlg.close();
-            }
-            catch (e) {
-                b.disabled = false;
-                $('#outmsg').textContent = `${plural(Store.sessions().size, 'session')} left. ${e.message || ''}`;
-            }
+            else
+                $('#outmsg').textContent = 'Storage could not be updated, so nothing was deleted.';
         },
         'th-reset'() { Store.set({ thresholds: { ...Core.THRESHOLDS } }); render(); },
     };
