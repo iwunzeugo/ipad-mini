@@ -30,18 +30,22 @@
     }
   }
 
-  function keepStandaloneNavigation(link) {
+  // Same-origin navigation requests fresh HTML without changing the storage origin.
+  function freshNavigation(link) {
     link.addEventListener('click', function (event) {
-      if (global.navigator.standalone === true && !event.defaultPrevented &&
-          event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
-          link.protocol === global.location.protocol && link.host === global.location.host) {
-        event.preventDefault();
-        global.location.assign(link.href);
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey ||
+          link.protocol !== global.location.protocol || link.host !== global.location.host) {
+        return;
       }
+      var url = new global.URL(link.href);
+      url.searchParams.set('_nav', String(Date.now()));
+      event.preventDefault();
+      global.location.assign(url.href);
     });
   }
 
-  Array.prototype.forEach.call(document.querySelectorAll('[data-app-navigation]'), keepStandaloneNavigation);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-app-navigation]'), freshNavigation);
 
   function selectText(field) {
     field.focus();
@@ -83,7 +87,7 @@
   }
 
   global.Platform = {
-    version: '0.1.3',
+    version: '0.1.4',
     displayMode: displayMode,
     languageFeature: languageFeature,
     cssSupports: function (property, value) {

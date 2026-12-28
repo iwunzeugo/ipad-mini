@@ -495,7 +495,21 @@ module.exports = async function full(browser, base, C, capture, only) {
     } finally { await h.close(); }
   }
 
+  async function freshNavigation() {
+    const h = await open();
+    try {
+      await h.loc('a[data-app-navigation]:visible').first().click();
+      await h.page.waitForURL(url => url.searchParams.has('_nav') && !url.pathname.includes('/apps/'));
+      const first = new URL(h.page.url()).searchParams.get('_nav');
+      await h.page.locator('a[data-app-navigation][href^="apps/arithmetic/"]').click();
+      await h.page.waitForURL(url => url.pathname.includes('/apps/arithmetic/') && url.searchParams.has('_nav'));
+      assert.notEqual(new URL(h.page.url()).searchParams.get('_nav'), first);
+      await h.loc('#who button').first().waitFor();
+    } finally { await h.close(); }
+  }
+
   const jobs = {
+    'fresh navigation': freshNavigation,
     'touch focus': touchFocus,
     'failed start': failedStart,
     'counting levels': () => levels(C.LEVELS.filter(l => l.counting).map(l => l.id)),
