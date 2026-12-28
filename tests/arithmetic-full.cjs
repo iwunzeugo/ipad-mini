@@ -36,6 +36,8 @@ module.exports = async function full(browser, base, C, capture, only) {
   // game stops before it draws the learner buttons. Newer engines run such code, so check the source itself.
   for (const file of ['apps/arithmetic/arithmetic.js', 'apps/diagnostics/diagnostics.js', 'shared/js/platform.js', 'shared/js/storage.js'])
     assert(!/^\{/m.test(fs.readFileSync(path.join(__dirname, '..', file), 'utf8')), file + ' has a bare top-level block');
+  // The version in the iPad list must be the one the person will see in Settings.
+  assert(fs.readFileSync(path.join(__dirname, 'device-test-checklist.md'), 'utf8').includes('game version at the top is ' + C.GAME_VERSION + '.'), 'the iPad list names the current game version');
   async function open(options) {
     const context = await browser.newContext({ viewport: PORTRAIT, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     await context.addInitScript(removeNewerFeatures);
@@ -321,6 +323,48 @@ module.exports = async function full(browser, base, C, capture, only) {
     await h.close();
   }
 
+  /* Restoring or deleting many sessions saves once, and a failed save changes nothing. */
+  async function manyAtOnce() {
+    const h = await open();
+    const base = sample('learner1'), many = Array.from({ length: 100 }, (_, i) => Object.assign({}, base[i % base.length], { session_id: 'synthetic-many-' + i }));
+    const kept = Object.assign({}, base[0], { session_id: 'synthetic-kept' });
+    await seed(h, 'sessions', [kept]);
+    await h.page.reload();
+    // Count the saves, and refuse them on request as Safari does when the space runs out.
+    await h.page.evaluate(k => { const set = Storage.prototype.setItem; window.saves = 0; window.full = false;
+      Storage.prototype.setItem = function (name, value) { if (name === k) { if (window.full) throw new DOMException('Synthetic full storage', 'QuotaExceededError'); window.saves++; } return set.call(this, name, value); }; }, KEY + 'sessions');
+    const set = (name, value) => h.page.evaluate(([n, v]) => { window[n] = v; }, [name, value]);
+    await h.parent('settings');
+    await h.tap('import');
+    await h.loc('#intext').evaluate((el, v) => { el.value = v; }, JSON.stringify(many));
+    await h.tap('check');
+    assert.match(await h.loc('#report').innerText(), /100 new sessions/);
+    await set('full', true);
+    await h.tap('do-import');
+    assert.match(await h.loc('#inmsg').innerText(), /nothing was added/);
+    assert(await h.loc('#inmsg').evaluate(el => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'the failure message is on screen');
+    assert.deepEqual((await h.saved()).map(r => r.session_id), ['synthetic-kept']);
+    await set('full', false);
+    await h.tap('do-import');
+    await h.loc('#dlg-backdrop').waitFor({ state: 'hidden' });
+    assert.equal(await h.page.evaluate(() => window.saves), 1, 'a restore saves once');
+    assert.deepEqual(await h.saved(), [kept].concat(many), 'every session is restored unchanged');
+    assert.match(await h.loc('#status').innerText(), /Saved on this device/);
+    await h.tap('tab', 'settings');
+    await h.tap('clear');
+    await h.loc('#word').fill('DELETE');
+    await set('full', true);
+    await h.tap('clear-yes');
+    assert.match(await h.loc('#outmsg').innerText(), /nothing was deleted/);
+    assert.equal((await h.saved()).length, 101);
+    await set('full', false);
+    await h.tap('clear-yes');
+    await h.loc('#dlg-backdrop').waitFor({ state: 'hidden' });
+    assert.equal(await h.page.evaluate(() => window.saves), 2, 'deleting everything saves once');
+    assert.equal((await h.saved()).length, 0);
+    await h.close();
+  }
+
   /* Progress, thresholds, answer ranges, question types and demonstration isolation. */
   async function dashboard() {
     const h = await open();
@@ -519,6 +563,7 @@ module.exports = async function full(browser, base, C, capture, only) {
     'natural end, counting': () => naturalEnd('learner2'),
     'recovery and history': recovery,
     'backup and restore': backup,
+    'many sessions at once': manyAtOnce,
     'dashboard': dashboard,
     'parent layout': parentLayout,
     'storage trouble': storageTrouble

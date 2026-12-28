@@ -25,11 +25,11 @@ Use an iPad Mini 2 running iOS 12.5.x. Record the iOS version from **Settings �
 
 Physical-device compatibility remains open until these checks have been performed on the target iPad.
 
-## Arithmetic Practice 18.1.5 (ordinary Safari)
+## Arithmetic Practice (ordinary Safari)
 
 This list holds only what needs the real iPad. The automated tests cover scoring, timing, records, recovery after a reload, history, progress, import, export and layout in both orientations. They run in a modern engine, so passing them is not verification on the iPad. Do these checks in one sitting, and keep the results private.
 
-1. [ ] **Version.** Open Arithmetic Practice from My iPad. In Parent → Settings, confirm the game version at the top matches this heading.
+1. [ ] **Version.** Open Arithmetic Practice from My iPad. In Parent → Settings, confirm that the game version at the top is 18.1.7. If it is older, reload the page.
 2. [ ] **Look.** On the start screen, a practice question and the celebration, check that nothing is cut off, overlapping or missing. Turn the iPad sideways and check again.
 3. [ ] **Tap feel.** Play a one-minute addition session at a normal pace. Answers should look pressed when tapped, and no tap should be missed, doubled or slow.
 4. [ ] **Counting.** Play a counting session as the second learner. Touch each picture and check that it lights up at once. With the volume up, check that the number is spoken after a right answer.
