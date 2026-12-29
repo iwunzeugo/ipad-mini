@@ -365,6 +365,85 @@ module.exports = async function full(browser, base, C, capture, only) {
     await h.close();
   }
 
+  /* Two open copies of the game never erase each other's sessions or settings. */
+  async function twoCopies() {
+    const asleep = () => { if (sessionStorage.asleep) ['storage', 'pageshow', 'visibilitychange'].forEach(name => window.addEventListener(name, e => e.stopImmediatePropagation(), true)); };
+    const h = await open({ init: asleep });
+    await seed(h, 'sessions', [Object.assign({}, sample('learner1')[0], { session_id: 'synthetic-first' })]);
+    // The first page hears nothing from the second, like a page Safari has put to sleep.
+    await h.page.evaluate(() => { sessionStorage.asleep = '1'; });
+    await h.page.reload();
+    const other = await h.page.context().newPage();
+    other.on('pageerror', e => errors.push(e.message));
+    await other.goto(base + 'apps/arithmetic/');
+    const press = async (act, v) => other.locator('[data-act="' + act + '"]' + (v ? '[data-v="' + v + '"]' : '') + ':visible').first().tap();
+    const restore = async id => { await press('tab', 'settings'); await press('import'); await other.locator('#intext').fill(JSON.stringify(Object.assign({}, sample('learner2')[0], { session_id: id }))); await press('check'); await press('do-import'); await other.locator('#dlg-backdrop').waitFor({ state: 'hidden' }); };
+    const ids = async () => (await h.saved()).map(r => r.session_id);
+    await other.locator('#toparent').tap();
+    await restore('synthetic-second');
+    await press('tab', 'settings');
+    await other.locator('#name-learner2').fill('Sample B');
+    await other.locator('#name-learner2').press('Tab');
+    // A session finished on the older page joins the others.
+    await h.page.bringToFront();
+    assert.equal(await h.loc('#who button').nth(1).innerText(), 'Learner 2', 'the older page has not caught up yet');
+    await h.play('learner1');
+    await h.answer(true);
+    await h.next();
+    await h.finish();
+    let now = await ids();
+    assert.deepEqual(now.slice(0, 2), ['synthetic-first', 'synthetic-second'], 'an older page keeps sessions saved elsewhere');
+    assert.equal(now.length, 3);
+    // So do its notes, settings and deletions.
+    await restore('synthetic-third');
+    await h.tap('review-last');
+    await h.loc('#snotes').fill('Synthetic note');
+    await h.loc('#snotes').press('Tab');
+    now = await ids();
+    assert.equal(now.length, 4, 'a note keeps sessions saved elsewhere');
+    assert.equal((await h.saved()).filter(r => r.parent_notes === 'Synthetic note').length, 1);
+    await restore('synthetic-fourth');
+    await h.tap('del');
+    await h.tap('del-yes');
+    await h.loc('#dlg-backdrop').waitFor({ state: 'hidden' });
+    assert.deepEqual(await ids(), ['synthetic-first', 'synthetic-second', 'synthetic-third', 'synthetic-fourth'], 'deleting one session deletes only that one');
+    await h.tap('tab', 'settings');
+    await h.loc('#name-learner1').fill('Sample A');
+    await h.loc('#name-learner1').press('Tab');
+    const names = (await h.stored('settings')).profiles;
+    assert.deepEqual([names.learner1.name, names.learner2.name], ['Sample A', 'Sample B'], 'settings from both pages are kept');
+    // The page that is awake catches up by itself, and deletions carry over.
+    await other.waitForFunction(() => document.querySelector('.kids').textContent.includes('Sample A'));
+    await h.tap('clear');
+    await h.loc('#word').fill('DELETE');
+    await h.tap('clear-yes');
+    await h.loc('#dlg-backdrop').waitFor({ state: 'hidden' });
+    await press('tab', 'settings');
+    await other.waitForFunction(() => /^0 sessions stored/m.test(document.querySelector('#view').innerText));
+    await restore('synthetic-last');
+    assert.deepEqual(await ids(), ['synthetic-last'], 'deleted sessions do not come back');
+    await h.close();
+    // A session that could not be saved survives catching up with another page.
+    const f = await open();
+    await f.page.evaluate(() => { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (window.full && /sessions$/.test(k)) throw new DOMException('Synthetic full storage', 'QuotaExceededError'); return set.call(this, k, v); }; window.full = true; });
+    await f.play('learner1');
+    await f.answer(true);
+    await f.next();
+    await f.finish();
+    assert.equal((await f.saved()).length, 0);
+    await f.page.evaluate(() => { window.full = false; });
+    await seed(f, 'sessions', [Object.assign({}, sample('learner1')[0], { session_id: 'synthetic-elsewhere' })]);
+    await seed(f, 'revision', 'synthetic');
+    await f.page.evaluate(() => { const e = new Event('pageshow'); Object.defineProperty(e, 'persisted', { value: true }); window.dispatchEvent(e); });
+    await f.tap('review-last');
+    await f.loc('#snotes').fill('Kept');
+    await f.loc('#snotes').press('Tab');
+    const both = await f.saved();
+    assert.deepEqual(both.map(r => r.parent_notes), [both[0].parent_notes, 'Kept']);
+    assert.equal(both[0].session_id, 'synthetic-elsewhere');
+    await f.close();
+  }
+
   /* Progress, thresholds, answer ranges, question types and demonstration isolation. */
   async function dashboard() {
     const h = await open();
@@ -564,6 +643,7 @@ module.exports = async function full(browser, base, C, capture, only) {
     'recovery and history': recovery,
     'backup and restore': backup,
     'many sessions at once': manyAtOnce,
+    'two open copies': twoCopies,
     'dashboard': dashboard,
     'parent layout': parentLayout,
     'storage trouble': storageTrouble

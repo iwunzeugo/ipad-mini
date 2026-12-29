@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.7 — local Safari port. */
+/* Arithmetic Practice 18.1.8 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.7';
+    const GAME_VERSION = '18.1.8';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };
@@ -663,13 +663,52 @@ const Store = (() => {
                 learner2: { level: 'N1', targetMs: 60000, name: 'Learner 2', ...(_b = s === null || s === void 0 ? void 0 : s.profiles) === null || _b === void 0 ? void 0 : _b.learner2 }
             } });
     };
-    const saved = read('sessions');
-    const records = new Map(Array.isArray(saved) ? saved.filter(r => !Core.validate(r).length).map(r => [r.session_id, r]) : []);
-    let settings = merge(read('settings'));
+    /* Another tab, or a page Safari kept for the Back button, may have saved since this page read the records.
+       Every save leaves a new revision mark, so an older page can tell that it must read them again before it writes. */
+    const mark = () => { const r = storage.read('revision'); return r.ok ? r.value : null; };
+    let revision = mark(); // read before the sessions, so a save in between is noticed later
+    const usable = list => Array.isArray(list) ? list.filter(r => !Core.validate(r).length).map(r => [r.session_id, r]) : [];
+    const records = new Map(usable(read('sessions')));
+    const unsaved = new Set(); // sessions held only here because a save failed
+    let settings = merge(read('settings')), settingsSaved = true;
     const emit = () => listeners.forEach(f => f());
-    const save = () => write('sessions', [...records.values()]);
+    const save = () => {
+        if (!write('sessions', [...records.values()]))
+            return false;
+        unsaved.clear();
+        const next = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        if (storage.write('revision', next).ok)
+            revision = next;
+        return true;
+    };
+    /* Take in what other pages saved. Returns true if anything changed. */
+    const refresh = () => {
+        let changed = false;
+        const s = settingsSaved ? storage.read('settings') : null;
+        if (s && s.ok && s.value !== null) {
+            const next = merge(s.value);
+            if (JSON.stringify(next) !== JSON.stringify(settings)) {
+                settings = next;
+                changed = true;
+            }
+        }
+        const latest = mark();
+        if (latest !== null && latest !== revision) {
+            const r = storage.read('sessions');
+            if (r.ok && Array.isArray(r.value)) {
+                const mine = [...unsaved].map(id => [id, records.get(id)]);
+                records.clear();
+                usable(r.value).concat(mine).forEach(([id, rec]) => records.set(id, rec));
+                revision = latest;
+                percent = null;
+                changed = true;
+            }
+        }
+        return changed;
+    };
     /* Change many records with one save, because each save rewrites every session. If it fails, everything goes back as it was. */
     const saveTogether = change => {
+        refresh();
         const before = [...records], wasOk = localOk;
         change();
         if (save()) {
@@ -686,18 +725,21 @@ const Store = (() => {
         write('probe', null);
     return {
         connect: emit, sync: emit, on: f => listeners.add(f), sessions: () => new Map(records), get settings() { return settings; }, phase: 'local', waiting: 0,
-        put(rec) { records.set(rec.session_id, plain(rec)); const ok = save(); emit(); return ok; },
-        annotate(id, change) { const old = records.get(id); if (!old)
+        refresh() { if (refresh())
+            emit(); },
+        put(rec) { refresh(); records.set(rec.session_id, plain(rec)); const ok = save(); if (!ok)
+            unsaved.add(rec.session_id); emit(); return ok; },
+        annotate(id, change) { refresh(); const old = records.get(id); if (!old)
             return; const rec = { ...old, ...change, updated_at_ms: Date.now() }; rec.eligible_for_analysis = Core.isOfficial(rec); this.put(rec); },
-        async remove(id) { const old = records.get(id); records.delete(id); if (!save()) {
+        async remove(id) { refresh(); const old = records.get(id); records.delete(id); if (!save()) {
             if (old)
                 records.set(id, old);
             throw Error('Storage could not be updated.');
         } emit(); },
         addAll(list) { return !list.length || saveTogether(() => list.forEach(r => records.set(r.session_id, plain(r)))); },
         removeAll() { return saveTogether(() => records.clear()); },
-        set(change) { settings = merge({ ...settings, ...change }); write('settings', settings); emit(); },
-        setProfile(id, change) { this.set({ profiles: { ...settings.profiles, [id]: { ...settings.profiles[id], ...change } } }); },
+        set(change) { refresh(); settings = merge({ ...settings, ...change }); settingsSaved = write('settings', settings); emit(); },
+        setProfile(id, change) { refresh(); this.set({ profiles: { ...settings.profiles, [id]: { ...settings.profiles[id], ...change } } }); },
         draft: rec => write('draft', rec), readDraft: () => read('draft'),
         used,
         /* Roughly how many more sessions fit, judged by the size of the ones already saved. */
@@ -1511,6 +1553,15 @@ const Store = (() => {
         checkImport();
     } });
     addEventListener('pagehide', saveNotes);
+    /* Catch up with sessions and settings saved by another tab. During practice this waits until the session is saved. */
+    const catchUp = () => { if (ui.screen !== 'play')
+        Store.refresh(); };
+    addEventListener('pageshow', e => { if (e.persisted)
+        catchUp(); });
+    addEventListener('storage', e => { if (!e.key || /:(revision|settings)$/.test(e.key))
+        catchUp(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden)
+        catchUp(); });
     // Older iOS Safari shows :active (the pressed look) only when the page listens for touches.
     document.addEventListener('touchstart', () => { }, { passive: true });
     /* ---------- Start up ---------- */

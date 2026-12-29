@@ -95,6 +95,9 @@ Two stable generic learner IDs (`learner1`, `learner2`) retain independent level
 
 Compatibility adaptations: classic ES2018 scripts; unsupported operators lowered during preparation, local helpers for newer collection methods, grid and explicit flex spacing, viewport-driven play sizing, local fonts, explicit modal overlay, touch fallback and resize events. Test lab adds deterministic domain/session/import checks and modern WebKit UI checks for both measured Safari viewports, profile names, arithmetic and counting, parent review, persistence/recovery, export/import, demonstration and launcher navigation. Actual legacy Safari behavior remains pending physical validation; modern WebKit is not an emulator.
 
+### More than one open copy (18.1.8)
+Two tabs, or a page Safari kept for the Back button, can each hold the records in memory. Every save of the sessions also writes a small `revision` key. Before changing sessions or settings, and when a page is shown again, the game compares that key with the one it last saw and reads the stored records again if they differ. Sessions held only in memory after a failed save are kept. Records and their format are unchanged. Physical validation is pending.
+
 ### Restoring and deleting many sessions (18.1.7)
 Restoring a backup and deleting everything each write storage once, instead of once per session. If that write fails, nothing is added or deleted and the dialog says so. Records and their format are unchanged. Physical validation is pending.
 
