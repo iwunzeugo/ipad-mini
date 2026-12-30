@@ -278,6 +278,26 @@ module.exports = async function full(browser, base, C, capture, only) {
     assert.equal(data.sessions.length, 7);
     await h.tap('copy-out');
     assert.equal(await h.page.evaluate(() => { const t = document.querySelector('#outtext'); return t.selectionEnd - t.selectionStart; }), raw.length, 'the whole export is selected');
+    assert.match(await h.loc('#outmsg').innerText(), /^Copied\./, 'one tap copies the export without navigator.clipboard');
+    // Paste it back with the keyboard: what was copied must be the complete export.
+    await h.tap('close');
+    await h.tap('import');
+    await h.loc('#intext').focus();
+    await h.page.keyboard.press('ControlOrMeta+v');
+    await h.page.waitForFunction(() => document.querySelector('#intext').value.length > 0);
+    assert.equal(await h.loc('#intext').inputValue(), raw, 'the pasted text is the whole export');
+    await h.tap('check');
+    assert.match(await h.loc('#report').innerText(), /7 already here/);
+    await h.tap('close');
+    // If the browser refuses to copy, the page must not say that it did.
+    await h.tap('export-db');
+    await h.page.evaluate(() => { document.execCommand = () => false; });
+    await h.tap('copy-out');
+    assert.match(await h.loc('#outmsg').innerText(), /^Not copied yet/);
+    await h.page.evaluate(() => { document.execCommand = () => { throw new Error('Synthetic refusal'); }; });
+    await h.tap('copy-out');
+    assert.match(await h.loc('#outmsg').innerText(), /^Not copied yet/);
+    await h.page.evaluate(() => { delete document.execCommand; });
     await h.tap('close');
     const questions = sessions.reduce((n, r) => n + r.questions.length, 0), tries = sessions.reduce((n, r) => n + r.questions.reduce((m, q) => m + q.attempts.length, 0), 0);
     for (const [kind, rows] of [['sessions', 7], ['questions', questions], ['attempts', tries]]) {

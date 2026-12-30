@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.8 — local Safari port. */
+/* Arithmetic Practice 18.1.9 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.8';
+    const GAME_VERSION = '18.1.9';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };
@@ -1340,7 +1340,7 @@ const Store = (() => {
         render(); });
     function exportDlg(name, data) {
         out = { name, data };
-        openDlg(`<h2 id="dlgh">${esc(name)}</h2><p>The complete export, ${(data.length / 1024).toFixed(data.length > 10240 ? 0 : 1)} KB.</p><textarea id="outtext" readonly aria-label="Export contents" spellcheck="false"></textarea><div class="row" style="margin-top:12px"><button class="btn main" data-act="copy-out">Select all to copy</button><button class="btn" data-act="save-file">Download or select</button><button class="btn" data-act="close">Close</button></div><p id="outmsg" role="status" class="small">Use Safari’s Copy command if a download is unavailable.</p>`);
+        openDlg(`<h2 id="dlgh">${esc(name)}</h2><p>The complete export, ${(data.length / 1024).toFixed(data.length > 10240 ? 0 : 1)} KB.</p><textarea id="outtext" readonly aria-label="Export contents" spellcheck="false"></textarea><div class="row" style="margin-top:12px"><button class="btn main" data-act="copy-out">Copy all</button><button class="btn" data-act="save-file">Download or select</button><button class="btn" data-act="close">Close</button></div><p id="outmsg" role="status" class="small">Copy all of it, then paste it somewhere safe, such as a note or an email to yourself.</p>`);
         $('#outtext').value = data;
     }
     const copy = async (t) => { try {
@@ -1455,7 +1455,16 @@ const Store = (() => {
         csv(v) { exportDlg(`arithmetic-${v}-${stamp()}.csv`, Core.csv[v]([...Store.sessions().values()])); },
         'save-file'() { if (!Platform.downloadJSON(out.data, out.name))
             Platform.selectText($('#outtext')); $('#outmsg').textContent = 'Download requested if supported. Otherwise select and copy the text.'; },
-        'copy-out'() { Platform.selectText($('#outtext')); $('#outmsg').textContent = 'Text selected. Use Safari’s Copy command.'; },
+        /* iOS 12 has no navigator.clipboard, but Safari can copy a selection made inside a tap. */
+        'copy-out'() {
+            let copied = false;
+            const selected = Platform.selectText($('#outtext'));
+            try {
+                copied = selected && document.execCommand('copy');
+            }
+            catch (e) { /* The text stays selected, to copy by hand. */ }
+            $('#outmsg').textContent = copied ? 'Copied. Paste it somewhere safe, such as a note or an email to yourself.' : 'Not copied yet. The text is selected: use Safari’s Copy command.';
+        },
         close() { dlg.close(); }, import: importDlg, check: checkImport, sync() { Store.sync(); }, cross() { ui.cross = true; render(); },
         'do-import'() { var _a; if (!plan)
             return; if (!Store.addAll(plan.fresh)) {

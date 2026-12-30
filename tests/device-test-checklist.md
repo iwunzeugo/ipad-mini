@@ -29,7 +29,7 @@ Physical-device compatibility remains open until these checks have been performe
 
 This list holds only what needs the real iPad. The automated tests cover scoring, timing, records, recovery after a reload, history, progress, import, export and layout in both orientations. They run in a modern engine, so passing them is not verification on the iPad. Do these checks in one sitting, and keep the results private.
 
-1. [ ] **Version.** Open Arithmetic Practice from My iPad. In Parent → Settings, confirm that the game version at the top is 18.1.8. If it is older, reload the page.
+1. [ ] **Version.** Open Arithmetic Practice from My iPad. In Parent → Settings, confirm that the game version at the top is 18.1.9. If it is older, reload the page.
 2. [ ] **Look.** On the start screen, a practice question and the celebration, check that nothing is cut off, overlapping or missing. Turn the iPad sideways and check again.
 3. [ ] **Tap feel.** Play a one-minute addition session at a normal pace. Answers should look pressed when tapped, and no tap should be missed, doubled or slow.
 4. [ ] **Counting.** Play a counting session as the second learner. Touch each picture and check that it lights up at once. With the volume up, check that the number is spoken after a right answer.
@@ -38,4 +38,4 @@ This list holds only what needs the real iPad. The automated tests cover scoring
 7. [ ] **Parent tabs.** Tap Practice, Progress, History and Settings. The tab names should stay still, with no grey flash.
 8. [ ] **Colours and charts.** In Settings, open the demonstration. Under Show, each choice should give coloured squares. Tap a chart to see its label. For the second learner, wrong answers under Mix-ups should be pink or red. Then leave the demonstration.
 9. [ ] **Keyboard.** Type a note on a session, and check that the page does not jump or zoom in a way that hides the box.
-10. [ ] **Backup.** In Settings, export everything, select all and copy it. Open Import or restore, paste it and check it. It should say the sessions are already here.
+10. [ ] **Backup.** In Settings, export everything and tap **Copy all**. It should say Copied. Close it, open Import or restore, paste into the box and check it. It should say the sessions are already here.
