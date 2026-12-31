@@ -95,6 +95,9 @@ Two stable generic learner IDs (`learner1`, `learner2`) retain independent level
 
 Compatibility adaptations: classic ES2018 scripts; unsupported operators lowered during preparation, local helpers for newer collection methods, grid and explicit flex spacing, viewport-driven play sizing, local fonts, explicit modal overlay, touch fallback and resize events. Test lab adds deterministic domain/session/import checks and modern WebKit UI checks for both measured Safari viewports, profile names, arithmetic and counting, parent review, persistence/recovery, export/import, demonstration and launcher navigation. Actual legacy Safari behavior remains pending physical validation; modern WebKit is not an emulator.
 
+### Two-finger touches (18.1.10)
+On the child's screens the game cancels Safari's `gesturestart` event, so two fingers on the counting pictures do not zoom the page. The parent screens can still be zoomed, and a page that is already zoomed can always be pinched back. Play sizing multiplies the window size by the zoom, because older iOS Safari may report a smaller window while zoomed. Records are unchanged. Physical validation is pending.
+
 ### More than one open copy (18.1.8)
 Two tabs, or a page Safari kept for the Back button, can each hold the records in memory. Every save of the sessions also writes a small `revision` key. Before changing sessions or settings, and when a page is shown again, the game compares that key with the one it last saw and reads the stored records again if they differ. Sessions held only in memory after a failed save are kept. Records and their format are unchanged. Physical validation is pending.
 

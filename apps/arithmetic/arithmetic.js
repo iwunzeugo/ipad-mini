@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.8 — local Safari port. */
+/* Arithmetic Practice 18.1.10 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.8';
+    const GAME_VERSION = '18.1.10';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };
@@ -831,8 +831,10 @@ const Store = (() => {
         S.start();
     }
     /* Slot widths depend on the level, never on the question, so nothing moves between questions. */
+    /* Older iOS Safari reports a smaller window while the page is zoomed in. The layout must use the unzoomed size. */
+    const zoomed = () => Math.max(1, document.documentElement.clientWidth / window.innerWidth || 1);
     function resizePlay() {
-        const w = window.innerWidth, h = window.innerHeight, root = document.documentElement.style;
+        const z = zoomed(), w = Math.round(window.innerWidth * z), h = Math.round(window.innerHeight * z), root = document.documentElement.style;
         root.setProperty('--viewport-height', h + 'px');
         const card = $('#card');
         if (!card)
@@ -1564,6 +1566,9 @@ const Store = (() => {
         catchUp(); });
     // Older iOS Safari shows :active (the pressed look) only when the page listens for touches.
     document.addEventListener('touchstart', () => { }, { passive: true });
+    /* Two fingers on the pictures must not zoom the child's screens. A page that is already zoomed can still be pinched back. */
+    document.addEventListener('gesturestart', e => { if (ui.screen !== 'parent' && zoomed() < 1.02)
+        e.preventDefault(); }, { passive: false });
     /* ---------- Start up ---------- */
     const left = Store.readDraft();
     if ((_a = left === null || left === void 0 ? void 0 : left.questions) === null || _a === void 0 ? void 0 : _a.length) {
