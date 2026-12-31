@@ -154,6 +154,31 @@ module.exports = async function full(browser, base, C, capture, only) {
     await h.close();
   }
 
+  /* Two fingers must not zoom the child's screens. Only Safari sends gesturestart, so the event is made here. */
+  async function twoFingers() {
+    const h = await open();
+    const pinchBlocked = () => h.page.evaluate(() => { const e = new Event('gesturestart', { bubbles: true, cancelable: true }); document.querySelector('.child:not([hidden]),#parent:not([hidden])').dispatchEvent(e); return e.defaultPrevented; });
+    // Older iOS Safari reports a window that shrinks as the page is zoomed in.
+    const zoom = z => h.page.evaluate(k => ['innerWidth', 'innerHeight'].forEach(name => { delete window[name]; if (k !== 1) { const v = Math.round(window['saved' + name] / k); Object.defineProperty(window, name, { configurable: true, get: () => v }); } else Object.defineProperty(window, name, { configurable: true, value: window['saved' + name] }); }), z);
+    await h.page.evaluate(() => { window.savedinnerWidth = innerWidth; window.savedinnerHeight = innerHeight; });
+    const sizes = () => h.page.evaluate(() => ['--viewport-height', '--answer-height', '--picture-width', '--count-width'].map(k => parseFloat(document.documentElement.style.getPropertyValue(k))));
+    assert.equal(await pinchBlocked(), true, 'no pinch zoom on the start screen');
+    await h.play('learner2');
+    assert.equal(await pinchBlocked(), true, 'no pinch zoom during practice');
+    const before = await sizes();
+    await zoom(2);
+    assert.equal(await pinchBlocked(), false, 'a zoomed page can be pinched back');
+    await h.answer(true);
+    await h.next();
+    (await sizes()).forEach((v, i) => assert(Math.abs(v - before[i]) <= 2, 'zoom does not shrink the next question: ' + v + ' for ' + before[i]));
+    await zoom(1);
+    await h.finish();
+    assert.equal(await pinchBlocked(), true, 'no pinch zoom on the celebration');
+    await h.tap('review-last');
+    assert.equal(await pinchBlocked(), false, 'the parent screens can be zoomed');
+    await h.close();
+  }
+
   /* A timed session that runs to its natural end, for each learner. */
   async function naturalEnd(learner) {
     const h = await open();
@@ -638,6 +663,7 @@ module.exports = async function full(browser, base, C, capture, only) {
     'counting levels': () => levels(C.LEVELS.filter(l => l.counting).map(l => l.id)),
     'arithmetic levels': () => levels(C.LEVELS.filter(l => !l.counting).map(l => l.id)),
     'counting by touch': countingByTouch,
+    'two fingers': twoFingers,
     'natural end, arithmetic': () => naturalEnd('learner1'),
     'natural end, counting': () => naturalEnd('learner2'),
     'recovery and history': recovery,
