@@ -1,5 +1,5 @@
 var _a;
-/* Arithmetic Practice 18.1.8 — local Safari port. */
+/* Arithmetic Practice 18.1.11 — local Safari port. */
 const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 const fromEntries = entries => { const out = Object.create(null); for (const [k, v] of entries)
     out[k] = v; return out; };
@@ -10,7 +10,7 @@ const flatMap = (arr, f) => arr.reduce((out, x, i) => out.concat(f(x, i, arr)), 
    ========================================================================== */
 const Core = (() => {
     const SCHEMA_VERSION = '2.1';
-    const GAME_VERSION = '18.1.8';
+    const GAME_VERSION = '18.1.11';
     const CURRICULUM_VERSION = '2';
     const READABLE = ['2.0', '2.1']; // 2.0 records predate profiles and counting; they read as Learner 1's
     const FEEDBACK = { correct: 450, incorrect: 350 };
@@ -1039,7 +1039,9 @@ const Store = (() => {
         if (ui.tab === 'progress')
             charts();
     }
-    /* Background saves must not redraw a page someone is typing in. */
+    /* Background saves must not redraw a page someone is typing in. Typed settings are saved as the finger leaves the box,
+       so a redraw then would remove whatever is being tapped, and the tap would be lost. */
+    let keepView = false;
     Store.on(() => {
         var _a;
         if (ui.screen === 'start')
@@ -1047,7 +1049,7 @@ const Store = (() => {
         if (ui.screen !== 'parent')
             return;
         const a = document.activeElement;
-        if ($('#dlg').open || (ui.tab === 'history' && ui.open) || ((_a = a === null || a === void 0 ? void 0 : a.matches) === null || _a === void 0 ? void 0 : _a.call(a, '#view input,#view textarea,#view select')))
+        if (keepView || $('#dlg').open || (ui.tab === 'history' && ui.open) || ((_a = a === null || a === void 0 ? void 0 : a.matches) === null || _a === void 0 ? void 0 : _a.call(a, '#view input,#view textarea,#view select')))
             return status();
         render();
     });
@@ -1298,11 +1300,12 @@ const Store = (() => {
         Store.annotate(ui.open, { parent_notes: el.value }); }
     /* ---------- Parent: settings ---------- */
     const TH = [['minObservations', 'Answers needed', 1, 100, 1], ['minSessions', 'Sessions needed', 1, 50, 1], ['unreliableBelow', 'Unreliable below (%)', 0, 100, 1], ['developingBelow', 'Developing below (%)', 0, 100, 1], ['effortfulAbove', 'Slow above (seconds)', .5, 30, .1], ['fluentAt', 'Quick at or under (seconds)', .3, 30, .1]];
+    const stored = () => `${plural(Store.sessions().size, 'session')} stored: ${names().map(([k, p]) => `${[...Store.sessions().values()].filter(r => Core.profileOf(r) === k).length} for ${p.name}`).join(', ')}.`;
     function settingsView() {
-        const s = Store.settings, n = Store.sessions().size, of = k => [...Store.sessions().values()].filter(r => Core.profileOf(r) === k).length;
+        const s = Store.settings, n = Store.sessions().size;
         return `<div class="stackv"><p id="gversion"><b>Game version ${Core.GAME_VERSION}</b></p><section><h2>Learner profiles</h2><p class="mute">Display names are private to this browser. They do not change the learner identifiers or history.</p><div class="row">${names().map(([k, p]) => `<label class="f">${esc(KIDS[k].name)}<input id="name-${k}" data-ch="name" data-profile="${k}" maxlength="40" autocomplete="off" value="${esc(p.name)}"></label>`).join('')}</div></section><section><h2>Your records</h2><p id="stlong">${esc(Store.status().long)}</p>${Store.waiting && Store.phase === 'ready' ? '<button class="btn" data-act="sync">Try saving again</button>' : ''}
     <p id="space">About ${Store.used()}% of the space is used.${Store.room() === null ? '' : ` There is room for roughly ${plural(Store.room(), 'more session')}.`}</p>
-    <p class="mute">${plural(n, 'session')} stored: ${names().map(([k, p]) => `${of(k)} for ${esc(p.name)}`).join(', ')}. An occasional full export is your independent backup.</p>
+    <p class="mute"><span id="stored">${esc(stored())}</span> An occasional full export is your independent backup.</p>
     <div class="row"><button class="btn main" data-act="export-db">Export everything (JSON)</button><button class="btn" data-act="csv" data-v="sessions">Sessions CSV</button><button class="btn" data-act="csv" data-v="questions">Questions CSV</button><button class="btn" data-act="csv" data-v="attempts">Attempts CSV</button><button class="btn" data-act="import">Import or restore</button></div>
     <p class="small mute" style="margin-top:8px">The CSV tables join on session_id, and on sequence for questions and attempts. They cover both children, named in the profile_id column, and include excluded sessions, marked in the classification column.</p></section>
   <section><h2>Heatmap cut-offs</h2><p class="mute">Provisional defaults, not validated benchmarks. Changing them re-colors both children’s maps and never alters a recorded answer. Counting levels use only the first four.</p><div class="row end">${TH.map(([k, l, a, b, st]) => `<label class="f" style="width:170px">${l}<input type="number" id="th-${k}" data-ch="th" data-k="${k}" min="${a}" max="${b}" step="${st}" value="${s.thresholds[k]}"></label>`).join('')}</div><p id="therr" class="small" role="alert" style="color:var(--bad);margin:8px 0 0"></p><button class="btn" data-act="th-reset" style="margin-top:8px">Restore defaults</button></section>
@@ -1484,11 +1487,16 @@ const Store = (() => {
         },
         'th-reset'() { Store.set({ thresholds: { ...Core.THRESHOLDS } }); render(); },
     };
-    document.addEventListener('click', e => { var _a; const b = e.target.closest('[data-act]'); if (b && !b.disabled)
-        (_a = ACT[b.dataset.act]) === null || _a === void 0 ? void 0 : _a.call(ACT, b.dataset.v, b); });
+    document.addEventListener('click', e => { var _a; const b = e.target.closest('[data-act]'), typing = document.activeElement;
+        // A browser may leave the box focused when a button or link is tapped. Leaving it saves what was typed.
+        if (typing && typing !== e.target && typing.matches('#view input') && e.target.closest('[data-act],a'))
+            typing.blur();
+        if (b && !b.disabled)
+            (_a = ACT[b.dataset.act]) === null || _a === void 0 ? void 0 : _a.call(ACT, b.dataset.v, b); });
     const levelPatch = (id, change) => { const all = Store.settings.levels; return { levels: { ...all, [id]: { ...all[id], ...change } } }; };
+    const TYPED = ['name', 'th', 'pol']; // saved without redrawing the page
     const CH = {
-        name(el) { Store.setProfile(el.dataset.profile, { name: el.value.trim().slice(0, 40) || KIDS[el.dataset.profile].name }); render(); },
+        name(el) { const k = el.dataset.profile; Store.setProfile(k, { name: el.value.trim().slice(0, 40) || KIDS[k].name }); el.value = nameOf(k); $('#stored').textContent = stored(); },
         /* Moving between counting and arithmetic also moves to that group's standard length. */
         level(el) { const L = Core.level(el.value), was = Core.level(Store.settings.profiles[ui.child].level); Store.setProfile(ui.child, { level: L.id, ...(L.standardMs !== was.standardMs ? { targetMs: L.standardMs } : {}) }); ui.level = null; render(); },
         sound(el) { Store.set({ sound: el.checked }); if (el.checked)
@@ -1526,13 +1534,24 @@ const Store = (() => {
                 return;
             }
             Store.set(levelPatch(l, { policy: { ...cfg, [f]: next } }));
+            // Counting levels may narrow the range, so show what will be used.
+            const now = Core.levelConfig(l, Store.settings).policy;
+            $$('[data-ch=pol]').filter(x => x.dataset.l === l).forEach(x => { x.value = now[x.dataset.f][x.dataset.k]; });
         },
     };
     document.addEventListener('change', async (e) => {
         var _a;
         const k = (_a = e.target.dataset) === null || _a === void 0 ? void 0 : _a.ch;
-        if (k)
-            return CH[k](e.target);
+        if (k) {
+            keepView = TYPED.includes(k);
+            try {
+                CH[k](e.target);
+            }
+            finally {
+                keepView = false;
+            }
+            return;
+        }
         if (e.target.id === 'infile' && e.target.files[0]) {
             const reader = new FileReader();
             reader.onload = () => { $('#intext').value = String(reader.result); checkImport(); };
