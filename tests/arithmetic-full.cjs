@@ -631,6 +631,53 @@ module.exports = async function full(browser, base, C, capture, only) {
     } finally { await h.close(); }
   }
 
+  /* The first tap after typing in Settings must do what it says: saving the box must not remove what is being tapped. */
+  async function typingInSettings() {
+    const h = await open();
+    const focused = () => h.page.evaluate(() => document.activeElement.id);
+    await h.parent('settings');
+    await h.loc('#name-learner1').fill('Sample <A>');
+    await h.loc('#name-learner2').tap();
+    assert.equal(await focused(), 'name-learner2', 'the next box opens on the first tap');
+    assert.match(await h.loc('#stored').innerText(), /0 for Sample <A>, 0 for Learner 2\./, 'the new name shows at once');
+    await h.loc('#name-learner2').fill('   ');
+    await h.tap('export-db');
+    assert.equal(await h.loc('#outtext').isVisible(), true, 'the export opens on the first tap');
+    const names = JSON.parse(await h.loc('#outtext').inputValue()).settings.profiles;
+    assert.deepEqual([names.learner1.name, names.learner2.name], ['Sample <A>', 'Learner 2']);
+    await h.tap('close');
+    assert.equal(await h.loc('#name-learner2').inputValue(), 'Learner 2', 'an empty name goes back to the standard one');
+    await h.loc('#th-minObservations').fill('7');
+    await h.loc('#th-minSessions').tap();
+    assert.equal(await focused(), 'th-minSessions');
+    await h.loc('#th-minSessions').fill('4');
+    await h.tap('th-reset');
+    assert.deepEqual([await h.loc('#th-minObservations').inputValue(), await h.loc('#th-minSessions').inputValue()], ['5', '3'], 'the defaults come back on the first tap');
+    const level = name => h.page.locator('details', { hasText: name });
+    await level('Level 7,').locator('summary').tap();
+    await h.loc('#p-L2-subtraction-min').fill('2');
+    await h.loc('#p-L2-subtraction-max').tap();
+    assert.equal(await focused(), 'p-L2-subtraction-max');
+    assert.equal(await level('Level 7,').evaluate(d => d.open), true, 'the level stays open');
+    await level('Level 1,').locator('summary').tap();
+    await h.loc('#p-N1-how_many-min').fill('0');
+    await h.loc('#p-N1-how_many-max').tap();
+    assert.equal(await h.loc('#p-N1-how_many-min').inputValue(), '1', 'a counting range shows the limits it will use');
+    const levels = (await h.stored('settings')).levels;
+    assert.equal(levels.L2.policy.subtraction.min, 2);
+    // A browser that leaves the box focused when a button is tapped must still save the name.
+    for (const [selector, name] of [['[data-act=tab][data-v=history]', 'Sample B'], ['#parent [data-act=who]', 'Sample C']]) {
+      await h.tap('tab', 'settings');
+      await h.loc('#name-learner1').focus();
+      await h.page.keyboard.press('ControlOrMeta+a');
+      await h.page.keyboard.type(name);
+      await h.page.evaluate(s => document.querySelector(s).click(), selector);
+      assert.equal((await h.stored('settings')).profiles.learner1.name, name);
+    }
+    assert.equal(await h.loc('#who button').first().innerText(), 'Sample C');
+    await h.close();
+  }
+
   const jobs = {
     'fresh navigation': freshNavigation,
     'touch focus': touchFocus,
@@ -646,6 +693,7 @@ module.exports = async function full(browser, base, C, capture, only) {
     'two open copies': twoCopies,
     'dashboard': dashboard,
     'parent layout': parentLayout,
+    'typing in settings': typingInSettings,
     'storage trouble': storageTrouble
   };
   const failures = [];

@@ -95,6 +95,9 @@ Two stable generic learner IDs (`learner1`, `learner2`) retain independent level
 
 Compatibility adaptations: classic ES2018 scripts; unsupported operators lowered during preparation, local helpers for newer collection methods, grid and explicit flex spacing, viewport-driven play sizing, local fonts, explicit modal overlay, touch fallback and resize events. Test lab adds deterministic domain/session/import checks and modern WebKit UI checks for both measured Safari viewports, profile names, arithmetic and counting, parent review, persistence/recovery, export/import, demonstration and launcher navigation. Actual legacy Safari behavior remains pending physical validation; modern WebKit is not an emulator.
 
+### Typing in Settings (18.1.11)
+Names, heatmap cut-offs and wrong-answer ranges are saved when the box loses focus. Saving no longer redraws the page, because the redraw removed the button or box being tapped, lost the tap and closed the open level. The affected text and numbers are updated in place. Tapping a button or link first takes focus from the box, so typed text is saved in browsers that would leave it focused. Records and the settings format are unchanged. Physical validation is pending.
+
 ### More than one open copy (18.1.8)
 Two tabs, or a page Safari kept for the Back button, can each hold the records in memory. Every save of the sessions also writes a small `revision` key. Before changing sessions or settings, and when a page is shown again, the game compares that key with the one it last saw and reads the stored records again if they differ. Sessions held only in memory after a failed save are kept. Records and their format are unchanged. Physical validation is pending.
 
